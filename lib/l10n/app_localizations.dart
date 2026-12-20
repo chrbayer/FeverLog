@@ -398,7 +398,7 @@ abstract class AppLocalizations {
   /// No description provided for @correctionHint.
   ///
   /// In de, this message translates to:
-  /// **'Zeigt neben dem Messwert eine Schätzung der Kerntemperatur. Allgemeingültige Umrechnungen gibt es nicht, die Werte sind nur Anhaltspunkte.'**
+  /// **'Zeigt neben dem Messwert eine Schätzung der Kerntemperatur, sobald für den Messort ein Wert eingestellt ist. Allgemeingültige Umrechnungen gibt es nicht, die Werte sind nur Anhaltspunkte.'**
   String get correctionHint;
 
   /// Tooltip, lowers the correction of a site
@@ -964,6 +964,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'App-Einstellungen (Akku)'**
   String get xiaomiBattery;
+
+  /// No description provided for @correctionNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Schätzung, solange hier 0,0 steht'**
+  String get correctionNone;
 }
 
 class _AppLocalizationsDelegate

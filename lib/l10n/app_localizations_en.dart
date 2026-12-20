@@ -180,7 +180,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get correctionHint =>
-      'Shows an estimated core temperature next to the reading. There is no generally valid conversion; the values are only a rough guide.';
+      'Shows an estimated core temperature next to the reading once a value is set for its site. There is no generally valid conversion; the values are only a rough guide.';
 
   @override
   String decrease(String site) {
@@ -527,4 +527,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get xiaomiBattery => 'App settings (battery)';
+
+  @override
+  String get correctionNone => 'No estimate while this is 0.0';
 }

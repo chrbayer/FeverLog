@@ -50,7 +50,7 @@
   "deleteProfileBody": "{count, plural, =0{Its medications and episodes will be permanently deleted with it.} =1{One reading and all medications and episodes will be permanently deleted with it.} other{{count} readings and all medications and episodes will be permanently deleted with it.}}",
   "unit": "Unit",
   "correction": "Correct by site",
-  "correctionHint": "Shows an estimated core temperature next to the reading. There is no generally valid conversion; the values are only a rough guide.",
+  "correctionHint": "Shows an estimated core temperature next to the reading once a value is set for its site. There is no generally valid conversion; the values are only a rough guide.",
   "decrease": "{site}: decrease",
   "increase": "{site}: increase",
   "backup": "Backup",
@@ -144,5 +144,6 @@
   "xiaomiTitle": "Important on Xiaomi devices",
   "xiaomiBody": "Xiaomi may delete reminders as soon as the app is closed. Allow autostart for FeverLog and set its battery saver to “No restrictions”.",
   "xiaomiAutostart": "Open autostart",
-  "xiaomiBattery": "App settings (battery)"
+  "xiaomiBattery": "App settings (battery)",
+  "correctionNone": "No estimate while this is 0.0"
 }

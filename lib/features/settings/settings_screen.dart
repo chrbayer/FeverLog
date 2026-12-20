@@ -121,6 +121,8 @@ class _CorrectionTile extends StatelessWidget {
             .format(degrees);
     return ListTile(
       title: Text(l10n.siteName(site)),
+      // Otherwise switching the correction on seems to do nothing.
+      subtitle: centi == 0 ? Text(l10n.correctionNone) : null,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

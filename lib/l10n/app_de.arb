@@ -93,7 +93,7 @@
   },
   "unit": "Einheit",
   "correction": "Korrektur nach Messort",
-  "correctionHint": "Zeigt neben dem Messwert eine Schätzung der Kerntemperatur. Allgemeingültige Umrechnungen gibt es nicht, die Werte sind nur Anhaltspunkte.",
+  "correctionHint": "Zeigt neben dem Messwert eine Schätzung der Kerntemperatur, sobald für den Messort ein Wert eingestellt ist. Allgemeingültige Umrechnungen gibt es nicht, die Werte sind nur Anhaltspunkte.",
   "decrease": "{site}: verringern",
   "@decrease": {
     "description": "Tooltip, lowers the correction of a site",
@@ -340,5 +340,6 @@
   "xiaomiTitle": "Wichtig auf Xiaomi-Geräten",
   "xiaomiBody": "Xiaomi kann Erinnerungen löschen, sobald die App geschlossen wird. Erlaube FeverLog den Autostart und wähle beim Akku „Keine Beschränkungen“.",
   "xiaomiAutostart": "Autostart öffnen",
-  "xiaomiBattery": "App-Einstellungen (Akku)"
+  "xiaomiBattery": "App-Einstellungen (Akku)",
+  "correctionNone": "Keine Schätzung, solange hier 0,0 steht"
 }

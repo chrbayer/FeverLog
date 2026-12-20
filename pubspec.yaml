@@ -3,7 +3,7 @@ description: "Record and manage fever measurements, offline."
 publish_to: 'none'
 # The part after "+" is the Android versionCode: X.Y.Z -> X*10000+Y*100+Z.
 # test/project_config_test.dart keeps the two in step.
-version: 0.3.0+300
+version: 0.3.1+301
 
 environment:
   sdk: ^3.14.2

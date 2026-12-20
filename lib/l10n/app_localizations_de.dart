@@ -180,7 +180,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get correctionHint =>
-      'Zeigt neben dem Messwert eine Schätzung der Kerntemperatur. Allgemeingültige Umrechnungen gibt es nicht, die Werte sind nur Anhaltspunkte.';
+      'Zeigt neben dem Messwert eine Schätzung der Kerntemperatur, sobald für den Messort ein Wert eingestellt ist. Allgemeingültige Umrechnungen gibt es nicht, die Werte sind nur Anhaltspunkte.';
 
   @override
   String decrease(String site) {
@@ -529,4 +529,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get xiaomiBattery => 'App-Einstellungen (Akku)';
+
+  @override
+  String get correctionNone => 'Keine Schätzung, solange hier 0,0 steht';
 }
