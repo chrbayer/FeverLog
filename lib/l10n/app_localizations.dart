@@ -802,6 +802,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Temperaturverlauf, {count} Messungen, {min} bis {max}'**
   String chartLabel(int count, String min, String max);
+
+  /// No description provided for @dayTimeFilter.
+  ///
+  /// In de, this message translates to:
+  /// **'Uhrzeit …'**
+  String get dayTimeFilter;
+
+  /// Active filter for readings near a time of day
+  ///
+  /// In de, this message translates to:
+  /// **'gegen {time}'**
+  String dayTimeAround(String time);
+
+  /// How far from that time still counts
+  ///
+  /// In de, this message translates to:
+  /// **'± {minutes} min'**
+  String dayTimeTolerance(int minutes);
 }
 
 class _AppLocalizationsDelegate

@@ -8,6 +8,7 @@ import '../../domain/temperature.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../episodes/episode_period.dart';
+import '../measurement/measurement_tile.dart';
 import '../medication/medication_tile.dart';
 import 'fever_chart.dart';
 
@@ -16,6 +17,7 @@ class AnalysisTab extends ConsumerWidget {
   final List<Medication> medications;
   final List<Episode> episodes;
   final Preferences preferences;
+  final void Function(Measurement) onEditMeasurement;
   final void Function(Medication) onEditMedication;
 
   const AnalysisTab({
@@ -24,6 +26,7 @@ class AnalysisTab extends ConsumerWidget {
     required this.medications,
     required this.episodes,
     required this.preferences,
+    required this.onEditMeasurement,
     required this.onEditMedication,
   });
 
@@ -47,11 +50,19 @@ class AnalysisTab extends ConsumerWidget {
         episodes.firstWhere((e) => e.id == r.episodeId).period(now),
     };
 
-    final points = <FeverPoint>[
-      for (final m in measurements.reversed)
+    final dayTime = ref.watch(selectedDayTimeProvider);
+    final matching = [
+      for (final m in measurements)
         if (DateTime.fromMillisecondsSinceEpoch(m.measuredAtMs) case final at
-            when period.contains(at))
-          (at: at, centi: preferences.effective(m.centiCelsius, m.site)),
+            when period.contains(at) && (dayTime?.contains(at) ?? true))
+          m,
+    ];
+    final points = <FeverPoint>[
+      for (final m in matching.reversed)
+        (
+          at: DateTime.fromMillisecondsSinceEpoch(m.measuredAtMs),
+          centi: preferences.effective(m.centiCelsius, m.site),
+        ),
     ];
     final taken = [
       for (final m in medications)
@@ -64,12 +75,15 @@ class AnalysisTab extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 16),
       children: [
         _RangeChips(selected: range, episodes: episodes),
+        _DayTimeChips(selected: dayTime),
         const SizedBox(height: 16),
         if (stats == null)
           Padding(
             padding: const EdgeInsets.all(32),
-            child:
-                Text(l10n.noMeasurementsInRange, textAlign: TextAlign.center),
+            child: Text(
+              l10n.noMeasurementsInRange,
+              textAlign: TextAlign.center,
+            ),
           )
         else ...[
           Padding(
@@ -77,10 +91,11 @@ class AnalysisTab extends ConsumerWidget {
             child: SizedBox(
               height: 260,
               child: FeverChart(
-                  period: period,
-                  points: points,
-                  medications: taken,
-                  unit: unit),
+                period: period,
+                points: points,
+                medications: taken,
+                unit: unit,
+              ),
             ),
           ),
           if (preferences.correctionEnabled)
@@ -94,15 +109,19 @@ class AnalysisTab extends ConsumerWidget {
             (l10n.statAverage, l10n.temperatureText(stats.average, unit)),
             (l10n.statMin, l10n.temperatureText(stats.min, unit)),
             (l10n.statCount, '${stats.count}'),
-            (
-              l10n.statFeverTime(l10n.temperatureText(feverThreshold, unit)),
-              l10n.durationText(stats.feverTime)
-            ),
+            // Says nothing once the readings in between are left out.
+            if (dayTime == null)
+              (
+                l10n.statFeverTime(l10n.temperatureText(feverThreshold, unit)),
+                l10n.durationText(stats.feverTime),
+              ),
           ])
             MergeSemantics(
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
                 child: Row(
                   children: [
                     Expanded(child: Text(label)),
@@ -111,6 +130,19 @@ class AnalysisTab extends ConsumerWidget {
                   ],
                 ),
               ),
+            ),
+        ],
+        if (dayTime != null && matching.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Text(l10n.statCount, style: text.titleSmall),
+          ),
+          for (final m in matching)
+            MeasurementTile(
+              row: m,
+              preferences: preferences,
+              showDate: true,
+              onTap: onEditMeasurement,
             ),
         ],
         if (taken.isNotEmpty) ...[
@@ -122,6 +154,82 @@ class AnalysisTab extends ConsumerWidget {
             MedicationTile(m, showDate: true, onTap: onEditMedication),
         ],
       ],
+    );
+  }
+}
+
+class _DayTimeChips extends ConsumerWidget {
+  final DayTimeFilter? selected;
+
+  const _DayTimeChips({required this.selected});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final notifier = ref.read(selectedDayTimeProvider.notifier);
+    final filter = selected;
+
+    Future<void> pick() async {
+      final picked = await showTimePicker(
+        context: context,
+        initialTime: filter == null
+            ? TimeOfDay.now()
+            : TimeOfDay(
+                hour: filter.minuteOfDay ~/ 60,
+                minute: filter.minuteOfDay % 60,
+              ),
+      );
+      if (picked == null) return;
+      final minute = picked.hour * 60 + picked.minute;
+      notifier.select(
+        filter == null
+            ? DayTimeFilter(minute)
+            : DayTimeFilter(minute, toleranceMinutes: filter.toleranceMinutes),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Wrap(
+        spacing: 8,
+        children: [
+          if (filter == null)
+            ActionChip(
+              avatar: const Icon(Icons.schedule),
+              label: Text(l10n.dayTimeFilter),
+              onPressed: pick,
+            )
+          else ...[
+            InputChip(
+              avatar: const Icon(Icons.schedule),
+              label: Text(
+                l10n.dayTimeAround(
+                  l10n.timeText(
+                    DateTime(
+                      2000,
+                      1,
+                      1,
+                      filter.minuteOfDay ~/ 60,
+                      filter.minuteOfDay % 60,
+                    ),
+                  ),
+                ),
+              ),
+              onPressed: pick,
+              onDeleted: () => notifier.select(null),
+              deleteButtonTooltipMessage: l10n.remove,
+            ),
+            for (final minutes in DayTimeFilter.tolerances)
+              ChoiceChip(
+                label: Text(l10n.dayTimeTolerance(minutes)),
+                selected: minutes == filter.toleranceMinutes,
+                onSelected: (_) => notifier.select(
+                  DayTimeFilter(filter.minuteOfDay, toleranceMinutes: minutes),
+                ),
+              ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -167,17 +275,19 @@ class _RangeChips extends ConsumerWidget {
               onSelected: (_) => notifier.select(range),
             ),
           ChoiceChip(
-            label: Text(selected is CustomDays
-                ? l10n.spanText(selected.first, selected.last)
-                : l10n.rangeCustom),
+            label: Text(
+              selected is CustomDays
+                  ? l10n.spanText(selected.first, selected.last)
+                  : l10n.rangeCustom,
+            ),
             selected: selected is CustomDays,
             onSelected: (_) => pickDays(),
           ),
           for (final episode in episodes)
             ChoiceChip(
               label: Text(episode.name),
-              selected: selected is EpisodeRange &&
-                  selected.episodeId == episode.id,
+              selected:
+                  selected is EpisodeRange && selected.episodeId == episode.id,
               onSelected: (_) => notifier.select(EpisodeRange(episode.id)),
             ),
         ],

@@ -52,6 +52,25 @@ class EpisodeRange extends AnalysisRange {
   const EpisodeRange(this.episodeId);
 }
 
+/// Readings from about the same time of day, whatever the date: body
+/// temperature rises and falls over the day, so these compare best.
+class DayTimeFilter {
+  final int minuteOfDay;
+  final int toleranceMinutes;
+
+  const DayTimeFilter(this.minuteOfDay, {this.toleranceMinutes = 60});
+
+  static const tolerances = [30, 60, 120];
+  static const _minutesPerDay = 24 * 60;
+
+  bool contains(DateTime at) {
+    final distance = (at.hour * 60 + at.minute - minuteOfDay).abs();
+    // The short way round: 23:30 and 00:30 are an hour apart.
+    final around = _minutesPerDay - distance;
+    return (distance < around ? distance : around) <= toleranceMinutes;
+  }
+}
+
 typedef FeverPoint = ({DateTime at, int centi});
 
 /// Readings further apart say nothing about the time between them.

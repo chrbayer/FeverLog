@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:feverlog/app.dart';
 import 'package:feverlog/data/db/app_database.dart';
+import 'package:feverlog/domain/analysis.dart';
 import 'package:feverlog/features/analysis/fever_chart.dart';
 import 'package:feverlog/features/home/home_screen.dart';
 import 'package:feverlog/providers.dart';
@@ -90,6 +91,24 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(find.text(de ? 'Auswertung' : 'Analysis'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FeverChart), findsOneWidget);
+
+      // The dialog proposes the current time, when the reading was taken.
+      await tester.tap(find.text(de ? 'Uhrzeit …' : 'Time of day…'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FeverChart), findsOneWidget);
+      expect(find.text('± 60 min'), findsOneWidget);
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
+      final now = DateTime.now();
+      container.read(selectedDayTimeProvider.notifier).select(DayTimeFilter(
+          (now.hour * 60 + now.minute + 12 * 60) % (24 * 60)));
+      await tester.pumpAndSettle();
+      expect(find.byType(FeverChart), findsNothing);
+      await tester.tap(find.byTooltip(de ? 'Entfernen' : 'Remove'));
       await tester.pumpAndSettle();
       expect(find.byType(FeverChart), findsOneWidget);
       expect(tester.takeException(), isNull);

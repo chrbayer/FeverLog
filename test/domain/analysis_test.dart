@@ -37,6 +37,19 @@ void main() {
     expect(period.contains(DateTime(2026, 3, 30)), isFalse);
   });
 
+  test('time of day ignores the date and wraps around midnight', () {
+    const ten = DayTimeFilter(22 * 60);
+    expect(ten.contains(DateTime(2026, 1, 1, 21)), isTrue);
+    expect(ten.contains(DateTime(2026, 5, 9, 23)), isTrue);
+    expect(ten.contains(DateTime(2026, 1, 1, 20, 59)), isFalse);
+    expect(ten.contains(DateTime(2026, 1, 1, 10)), isFalse);
+    const late = DayTimeFilter(23 * 60 + 45, toleranceMinutes: 30);
+    expect(late.contains(DateTime(2026, 1, 2, 0, 15)), isTrue);
+    expect(late.contains(DateTime(2026, 1, 2, 0, 16)), isFalse);
+    const early = DayTimeFilter(10, toleranceMinutes: 30);
+    expect(early.contains(DateTime(2026, 1, 1, 23, 40)), isTrue);
+  });
+
   test('touching periods do not overlap', () {
     final a = Period(DateTime(2026, 1, 1), DateTime(2026, 1, 3));
     expect(a.overlaps(Period(DateTime(2026, 1, 3), DateTime(2026, 1, 4))),

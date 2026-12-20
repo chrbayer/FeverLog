@@ -14,7 +14,7 @@ Fertig:
 - Medikamente, die das Fieber beeinflussen oder den Verlauf erklären
 - Episoden, die Messungen und Medikamente einer Krankheit zusammenfassen
 - Diagramm und Kennzahlen für 24 Stunden, 7 oder 30 Tage, einen freien
-  Zeitraum oder eine Episode
+  Zeitraum oder eine Episode, auf Wunsch nur Werte um eine bestimmte Uhrzeit
 - einstellbare Korrektur je Messort, als Schätzung neben dem Messwert
 - °C und °F, Deutsch und Englisch, helles und dunkles Design
 - Sicherung als Datei und Wiederherstellung (unverschlüsselt)

@@ -11,6 +11,7 @@ import '../episodes/episode_editor_screen.dart';
 import '../episodes/episode_period.dart';
 import '../episodes/episodes_tab.dart';
 import '../measurement/measurement_editor_screen.dart';
+import '../measurement/measurement_tile.dart';
 import '../medication/medication_editor_screen.dart';
 import '../medication/medication_tile.dart';
 import '../profiles/profile_avatar.dart';
@@ -170,6 +171,7 @@ class _ProfileHome extends ConsumerWidget {
                       medications: medications,
                       episodes: episodes,
                       preferences: preferences,
+                      onEditMeasurement: editMeasurement,
                       onEditMedication: editMedication,
                     ),
                   HomeTab.episodes => EpisodesTab(
@@ -209,7 +211,7 @@ class _Log extends StatelessWidget {
       for (final m in measurements)
         (
           ms: m.measuredAtMs,
-          tile: _MeasurementTile(
+          tile: MeasurementTile(
               row: m, preferences: preferences, onTap: onMeasurement) as Widget
         ),
       for (final m in medications)
@@ -298,39 +300,6 @@ class _LatestCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _MeasurementTile extends StatelessWidget {
-  final Measurement row;
-  final Preferences preferences;
-  final void Function(Measurement) onTap;
-
-  const _MeasurementTile(
-      {required this.row, required this.preferences, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final unit = preferences.unit;
-    final level = preferences.level(row.centiCelsius, row.site);
-    final estimate = preferences.estimate(row.centiCelsius, row.site);
-    final at = DateTime.fromMillisecondsSinceEpoch(row.measuredAtMs);
-    return ListTile(
-      leading: Icon(Icons.thermostat,
-          color: levelColor(level), semanticLabel: l10n.levelName(level)),
-      title: Text([
-        l10n.temperatureText(row.centiCelsius, unit),
-        if (estimate != null)
-          l10n.estimateValue(l10n.temperatureText(estimate, unit)),
-      ].join(' · ')),
-      subtitle: Text([
-        '${l10n.siteName(row.site)}, ${l10n.methodName(row.method)}',
-        if (row.note.isNotEmpty) row.note,
-      ].join('\n')),
-      trailing: Text(l10n.timeText(at)),
-      onTap: () => onTap(row),
     );
   }
 }

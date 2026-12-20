@@ -424,4 +424,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String chartLabel(int count, String min, String max) {
     return 'Temperature chart, $count readings, $min to $max';
   }
+
+  @override
+  String get dayTimeFilter => 'Time of day…';
+
+  @override
+  String dayTimeAround(String time) {
+    return 'around $time';
+  }
+
+  @override
+  String dayTimeTolerance(int minutes) {
+    return '± $minutes min';
+  }
 }

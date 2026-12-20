@@ -265,5 +265,24 @@
         "type": "String"
       }
     }
+  },
+  "dayTimeFilter": "Uhrzeit …",
+  "dayTimeAround": "gegen {time}",
+  "dayTimeTolerance": "± {minutes} min",
+  "@dayTimeAround": {
+    "description": "Active filter for readings near a time of day",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@dayTimeTolerance": {
+    "description": "How far from that time still counts",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   }
 }

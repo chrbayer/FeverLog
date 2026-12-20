@@ -67,6 +67,17 @@ class SelectedRange extends Notifier<AnalysisRange> {
 final selectedRangeProvider =
     NotifierProvider<SelectedRange, AnalysisRange>(SelectedRange.new);
 
+/// Null while readings from any time of day count.
+class SelectedDayTime extends Notifier<DayTimeFilter?> {
+  @override
+  DayTimeFilter? build() => null;
+
+  void select(DayTimeFilter? filter) => state = filter;
+}
+
+final selectedDayTimeProvider =
+    NotifierProvider<SelectedDayTime, DayTimeFilter?>(SelectedDayTime.new);
+
 /// The profile picked since the app started; null means the default one.
 class SelectedProfile extends Notifier<int?> {
   @override
