@@ -8,6 +8,7 @@ import '../../domain/measurement_site.dart';
 import '../../domain/temperature.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
+import '../profiles/profile_avatar.dart';
 
 /// Records a measurement for [profile], or edits [measurement]. [previous]
 /// is the latest one and preselects site and method.
@@ -154,16 +155,6 @@ class _MeasurementEditorScreenState
         title: Text(widget.measurement == null
             ? l10n.newMeasurement
             : l10n.editMeasurement),
-        // Whose reading this is matters most at night with two sick children.
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(28),
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(widget.profile.name,
-                style: theme.textTheme.titleMedium,
-                overflow: TextOverflow.ellipsis),
-          ),
-        ),
         actions: [
           if (widget.measurement != null)
             IconButton(
@@ -179,6 +170,19 @@ class _MeasurementEditorScreenState
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              // Whose reading this is matters most at night with two sick
+              // children.
+              Row(
+                children: [
+                  ProfileAvatar(widget.profile, radius: 16),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(widget.profile.name,
+                        style: theme.textTheme.titleMedium),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _temperature,
                 autofocus: widget.measurement == null,

@@ -117,7 +117,8 @@ class _CorrectionTile extends StatelessWidget {
     // A difference converts by the factor alone, without the 32 degrees.
     final degrees = unit == TemperatureUnit.celsius ? centi / 100 : centi / 100 * 9 / 5;
     final number =
-        NumberFormat('+0.0;-0.0', l10n.localeName).format(degrees);
+        NumberFormat(centi == 0 ? '0.0' : '+0.0;-0.0', l10n.localeName)
+            .format(degrees);
     return ListTile(
       title: Text(l10n.siteName(site)),
       trailing: Row(
