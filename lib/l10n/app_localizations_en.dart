@@ -437,4 +437,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String dayTimeTolerance(int minutes) {
     return '± $minutes min';
   }
+
+  @override
+  String get reminder => 'Reminder';
+
+  @override
+  String get reminderTitle => 'Time to take the temperature';
+
+  @override
+  String get reminderOff => 'No reminder';
+
+  @override
+  String get reminderInterval => 'Some hours after the last reading';
+
+  @override
+  String get reminderIntervalHint => 'Once per reading';
+
+  @override
+  String get reminderFixed => 'At fixed times';
+
+  @override
+  String get reminderFixedHint =>
+      'Every day, unless a reading was taken in the hour before';
+
+  @override
+  String reminderHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'After $hours hours',
+      one: 'After 1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderShorter => 'Shorter';
+
+  @override
+  String get reminderLonger => 'Longer';
+
+  @override
+  String get reminderQuiet => 'Quiet hours';
+
+  @override
+  String get reminderQuietHint => 'A reminder due then waits until the end';
+
+  @override
+  String reminderFrom(String time) {
+    return 'from $time';
+  }
+
+  @override
+  String reminderTo(String time) {
+    return 'to $time';
+  }
+
+  @override
+  String get reminderAddTime => 'Add time';
+
+  @override
+  String reminderNext(String date) {
+    return 'Next reminder: $date';
+  }
+
+  @override
+  String get reminderNextNone => 'No reminder is planned at the moment';
+
+  @override
+  String get reminderInexact =>
+      'Android may delay reminders by a few minutes to save battery.';
+
+  @override
+  String get reminderNotAllowed =>
+      'Notifications are not allowed for FeverLog.';
+
+  @override
+  String get reminderAllow => 'Allow';
+
+  @override
+  String get xiaomiTitle => 'Important on Xiaomi devices';
+
+  @override
+  String get xiaomiBody =>
+      'Xiaomi may delete reminders as soon as the app is closed. Allow autostart for FeverLog and set its battery saver to “No restrictions”.';
+
+  @override
+  String get xiaomiAutostart => 'Open autostart';
+
+  @override
+  String get xiaomiBattery => 'App settings (battery)';
 }

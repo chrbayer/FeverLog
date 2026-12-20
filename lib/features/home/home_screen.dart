@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
 import '../../domain/preferences.dart';
+import '../../domain/reminder.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../../theme/app_theme.dart';
@@ -17,6 +18,7 @@ import '../medication/medication_tile.dart';
 import '../profiles/profile_avatar.dart';
 import '../profiles/profile_editor_screen.dart';
 import '../profiles/profile_sheet.dart';
+import '../reminder/reminder_screen.dart';
 import '../settings/settings_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -33,7 +35,38 @@ class HomeScreen extends ConsumerWidget {
 
     final active = ref.watch(activeProfileProvider);
     if (active == null) return const ProfileEditorScreen(firstRun: true);
+    if (ref.watch(openedReminderProvider) != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) _openReminder(context, ref);
+      });
+    }
     return _ProfileHome(profile: active, preferences: preferences.value!);
+  }
+
+  /// A tapped reminder leads straight to a new reading for its profile.
+  Future<void> _openReminder(BuildContext context, WidgetRef ref) async {
+    final id = ref.read(openedReminderProvider);
+    if (id == null) return;
+    ref.read(openedReminderProvider.notifier).clear();
+    final profile = ref
+        .read(profilesProvider)
+        .value
+        ?.where((p) => p.id == id)
+        .firstOrNull;
+    if (profile == null) return;
+    ref.read(selectedProfileProvider.notifier).select(id);
+    ref.read(selectedTabProvider.notifier).select(HomeTab.log);
+    final unit = ref.read(preferencesProvider).value!.unit;
+    final measurements = await ref.read(measurementsProvider(id).future);
+    if (!context.mounted) return;
+    await Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+            builder: (_) => MeasurementEditorScreen(
+                  profile: profile,
+                  unit: unit,
+                  previous: measurements.firstOrNull,
+                )));
   }
 }
 
@@ -102,6 +135,14 @@ class _ProfileHome extends ConsumerWidget {
           ),
         ),
         actions: [
+          IconButton(
+            icon: Icon(
+                preferences.reminderFor(profile.id).mode == ReminderMode.off
+                    ? Icons.notifications_none
+                    : Icons.notifications_active),
+            tooltip: l10n.reminder,
+            onPressed: () => push(ReminderScreen(profile: profile)),
+          ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             tooltip: l10n.settings,

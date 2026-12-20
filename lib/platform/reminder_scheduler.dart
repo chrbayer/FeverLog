@@ -1,0 +1,157 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest_10y.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
+
+import '../data/db/app_database.dart';
+import '../data/repositories/settings_repository.dart';
+import '../domain/reminder.dart';
+import '../l10n/l10n.dart';
+
+/// Keeps Android's scheduled notifications in step with the database: every
+/// change to readings, profiles or settings plans them anew.
+class ReminderScheduler {
+  final AppDatabase _db;
+  final void Function(int profileId) onOpened;
+  final _plugin = FlutterLocalNotificationsPlugin();
+  bool _dirty = false;
+  bool _running = false;
+
+  ReminderScheduler(this._db, {required this.onOpened});
+
+  static const _system = MethodChannel('com.chrbayer.feverlog/system');
+
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+
+  Future<void> start() async {
+    tz_data.initializeTimeZones();
+    await _plugin.initialize(
+      settings: const InitializationSettings(
+          android: AndroidInitializationSettings('ic_notification')),
+      onDidReceiveNotificationResponse: _opened,
+    );
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) {
+      _opened(launch!.notificationResponse);
+    }
+    _db
+        .tableUpdates(TableUpdateQuery.onAllTables(
+            [_db.profiles, _db.measurements, _db.appSettings]))
+        .listen((_) => unawaited(sync()));
+    // The device may have changed its time zone in the meantime.
+    AppLifecycleListener(onResume: () => unawaited(sync()));
+    await sync();
+  }
+
+  void _opened(NotificationResponse? response) {
+    final profileId = int.tryParse(response?.payload ?? '');
+    if (profileId != null) onOpened(profileId);
+  }
+
+  Future<bool> isAllowed() async =>
+      await _android?.areNotificationsEnabled() ?? false;
+
+  Future<bool> requestPermission() async =>
+      await _android?.requestNotificationsPermission() ?? false;
+
+  /// Xiaomi drops an app's alarms when it is swiped away, unless the user
+  /// allows autostart and lifts the battery limits.
+  Future<bool> isXiaomi() async =>
+      await _system.invokeMethod<bool>('isXiaomi') ?? false;
+
+  Future<void> openAutostart() => _system.invokeMethod('openAutostart');
+
+  Future<void> openAppSettings() => _system.invokeMethod('openAppSettings');
+
+  /// One run at a time; a change during a run starts another.
+  Future<void> sync() async {
+    _dirty = true;
+    if (_running) return;
+    _running = true;
+    try {
+      while (_dirty) {
+        _dirty = false;
+        await _planAll();
+      }
+    } catch (error, stack) {
+      // A reminder that fails must not take the app down with it.
+      debugPrint('Reminders not scheduled: $error\n$stack');
+    } finally {
+      _running = false;
+    }
+  }
+
+  Future<tz.Location> _location() async {
+    try {
+      return tz.getLocation(
+          await _system.invokeMethod<String>('timeZone') ?? 'UTC');
+    } catch (_) {
+      // Right until the clocks change, and planned again on every start.
+      return tz.UTC;
+    }
+  }
+
+  Future<void> _planAll() async {
+    final preferences = await SettingsRepository(_db).read();
+    final profiles = await _db.select(_db.profiles).get();
+    final latest = _db.measurements.measuredAtMs.max();
+    final rows = await (_db.selectOnly(_db.measurements)
+          ..addColumns([_db.measurements.profileId, latest])
+          ..groupBy([_db.measurements.profileId]))
+        .get();
+    final lastByProfile = {
+      for (final row in rows)
+        row.read(_db.measurements.profileId)!:
+            DateTime.fromMillisecondsSinceEpoch(row.read(latest)!),
+    };
+
+    final location = await _location();
+    final l10n = lookupAppLocalizations(resolveAppLocale(
+        PlatformDispatcher.instance.locale, AppLocalizations.supportedLocales));
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'reminder',
+        l10n.reminder,
+        importance: Importance.high,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.reminder,
+        // Who is ill is nobody's business on a locked screen.
+        visibility: NotificationVisibility.private,
+      ),
+    );
+
+    await _plugin.cancelAll();
+    final now = DateTime.now();
+    var id = 0;
+    for (final profile in profiles) {
+      final plan = preferences
+          .reminderFor(profile.id)
+          .plan(lastMeasurement: lastByProfile[profile.id], now: now);
+      for (final alarm in plan.expand((r) => alarmsFor(r, now))) {
+        await _plugin.zonedSchedule(
+          id: id++,
+          title: l10n.reminderTitle,
+          body: profile.name,
+          payload: '${profile.id}',
+          scheduledDate: tz.TZDateTime.from(alarm.at, location),
+          notificationDetails: details,
+          // Minutes do not matter here, and exact alarms need a special
+          // permission.
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          matchDateTimeComponents: switch (alarm.repeat) {
+            AlarmRepeat.once => null,
+            AlarmRepeat.daily => DateTimeComponents.time,
+            AlarmRepeat.weekly => DateTimeComponents.dayOfWeekAndTime,
+          },
+        );
+      }
+    }
+  }
+}

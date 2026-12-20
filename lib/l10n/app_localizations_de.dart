@@ -438,4 +438,95 @@ class AppLocalizationsDe extends AppLocalizations {
   String dayTimeTolerance(int minutes) {
     return '± $minutes min';
   }
+
+  @override
+  String get reminder => 'Erinnerung';
+
+  @override
+  String get reminderTitle => 'Zeit zum Fiebermessen';
+
+  @override
+  String get reminderOff => 'Keine Erinnerung';
+
+  @override
+  String get reminderInterval => 'Einige Stunden nach der letzten Messung';
+
+  @override
+  String get reminderIntervalHint => 'Einmal je Messung';
+
+  @override
+  String get reminderFixed => 'Zu festen Uhrzeiten';
+
+  @override
+  String get reminderFixedHint =>
+      'Jeden Tag, außer es wurde in der Stunde davor schon gemessen';
+
+  @override
+  String reminderHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Nach $hours Stunden',
+      one: 'Nach 1 Stunde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderShorter => 'Kürzer';
+
+  @override
+  String get reminderLonger => 'Länger';
+
+  @override
+  String get reminderQuiet => 'Nachtruhe';
+
+  @override
+  String get reminderQuietHint =>
+      'Fällt eine Erinnerung hinein, kommt sie erst am Ende';
+
+  @override
+  String reminderFrom(String time) {
+    return 'von $time';
+  }
+
+  @override
+  String reminderTo(String time) {
+    return 'bis $time';
+  }
+
+  @override
+  String get reminderAddTime => 'Uhrzeit hinzufügen';
+
+  @override
+  String reminderNext(String date) {
+    return 'Nächste Erinnerung: $date';
+  }
+
+  @override
+  String get reminderNextNone => 'Zurzeit ist keine Erinnerung geplant';
+
+  @override
+  String get reminderInexact =>
+      'Android kann Erinnerungen einige Minuten verzögern, um Akku zu sparen.';
+
+  @override
+  String get reminderNotAllowed =>
+      'Benachrichtigungen sind für FeverLog nicht erlaubt.';
+
+  @override
+  String get reminderAllow => 'Erlauben';
+
+  @override
+  String get xiaomiTitle => 'Wichtig auf Xiaomi-Geräten';
+
+  @override
+  String get xiaomiBody =>
+      'Xiaomi kann Erinnerungen löschen, sobald die App geschlossen wird. Erlaube FeverLog den Autostart und wähle beim Akku „Keine Beschränkungen“.';
+
+  @override
+  String get xiaomiAutostart => 'Autostart öffnen';
+
+  @override
+  String get xiaomiBattery => 'App-Einstellungen (Akku)';
 }

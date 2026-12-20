@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
+import 'settings_repository.dart';
 
 class ProfileRepository {
   final AppDatabase _db;
@@ -26,9 +27,14 @@ class ProfileRepository {
   Future<void> update(Profile profile) =>
       _db.update(_db.profiles).replace(profile);
 
-  /// Takes the profile's measurements with it.
-  Future<void> delete(int id) =>
-      (_db.delete(_db.profiles)..where((p) => p.id.equals(id))).go();
+  /// Takes everything recorded for the profile with it.
+  Future<void> delete(int id) => _db.transaction(() async {
+        await (_db.delete(_db.appSettings)
+              ..where((s) =>
+                  s.settingKey.equals(SettingsRepository.reminderKey(id))))
+            .go();
+        await (_db.delete(_db.profiles)..where((p) => p.id.equals(id))).go();
+      });
 
   Future<int> measurementCount(int id) async {
     final count = _db.measurements.id.count();

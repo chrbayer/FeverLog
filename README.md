@@ -15,15 +15,16 @@ Fertig:
 - Episoden, die Messungen und Medikamente einer Krankheit zusammenfassen
 - Diagramm und Kennzahlen für 24 Stunden, 7 oder 30 Tage, einen freien
   Zeitraum oder eine Episode, auf Wunsch nur Werte um eine bestimmte Uhrzeit
+- Erinnerung je Profil, einige Stunden nach der letzten Messung oder zu festen
+  Uhrzeiten
 - einstellbare Korrektur je Messort, als Schätzung neben dem Messwert
 - °C und °F, Deutsch und Englisch, helles und dunkles Design
 - Sicherung als Datei und Wiederherstellung (unverschlüsselt)
 
 Geplant:
 
-1. Erinnerung an die nächste Messung
-2. PDF-Report und optional verschlüsselte Sicherung
-3. Veröffentlichung bei F-Droid
+1. PDF-Report und optional verschlüsselte Sicherung
+2. Veröffentlichung bei F-Droid
 
 Die Fieberstufen und Korrekturwerte sind Anhaltspunkte und ersetzen keine
 ärztliche Beurteilung.

@@ -204,15 +204,7 @@ class _DayTimeChips extends ConsumerWidget {
               avatar: const Icon(Icons.schedule),
               label: Text(
                 l10n.dayTimeAround(
-                  l10n.timeText(
-                    DateTime(
-                      2000,
-                      1,
-                      1,
-                      filter.minuteOfDay ~/ 60,
-                      filter.minuteOfDay % 60,
-                    ),
-                  ),
+                  l10n.minuteText(filter.minuteOfDay),
                 ),
               ),
               onPressed: pick,

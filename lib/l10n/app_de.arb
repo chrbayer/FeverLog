@@ -284,5 +284,61 @@
         "type": "int"
       }
     }
-  }
+  },
+  "reminder": "Erinnerung",
+  "reminderTitle": "Zeit zum Fiebermessen",
+  "reminderOff": "Keine Erinnerung",
+  "reminderInterval": "Einige Stunden nach der letzten Messung",
+  "reminderIntervalHint": "Einmal je Messung",
+  "reminderFixed": "Zu festen Uhrzeiten",
+  "reminderFixedHint": "Jeden Tag, außer es wurde in der Stunde davor schon gemessen",
+  "reminderHours": "{hours, plural, =1{Nach 1 Stunde} other{Nach {hours} Stunden}}",
+  "@reminderHours": {
+    "description": "Interval after the last reading",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderShorter": "Kürzer",
+  "reminderLonger": "Länger",
+  "reminderQuiet": "Nachtruhe",
+  "reminderQuietHint": "Fällt eine Erinnerung hinein, kommt sie erst am Ende",
+  "reminderFrom": "von {time}",
+  "@reminderFrom": {
+    "description": "Start of the quiet hours",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTo": "bis {time}",
+  "@reminderTo": {
+    "description": "End of the quiet hours",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderAddTime": "Uhrzeit hinzufügen",
+  "reminderNext": "Nächste Erinnerung: {date}",
+  "@reminderNext": {
+    "description": "When the next reminder comes",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderNextNone": "Zurzeit ist keine Erinnerung geplant",
+  "reminderInexact": "Android kann Erinnerungen einige Minuten verzögern, um Akku zu sparen.",
+  "reminderNotAllowed": "Benachrichtigungen sind für FeverLog nicht erlaubt.",
+  "reminderAllow": "Erlauben",
+  "xiaomiTitle": "Wichtig auf Xiaomi-Geräten",
+  "xiaomiBody": "Xiaomi kann Erinnerungen löschen, sobald die App geschlossen wird. Erlaube FeverLog den Autostart und wähle beim Akku „Keine Beschränkungen“.",
+  "xiaomiAutostart": "Autostart öffnen",
+  "xiaomiBattery": "App-Einstellungen (Akku)"
 }

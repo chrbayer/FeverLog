@@ -9,10 +9,26 @@ import 'data/repositories/profile_repository.dart';
 import 'data/repositories/settings_repository.dart';
 import 'domain/analysis.dart';
 import 'domain/preferences.dart';
+import 'platform/reminder_scheduler.dart';
 
 /// Overridden in main() with the database that is already open.
 final databaseProvider =
     Provider<AppDatabase>((ref) => throw UnimplementedError());
+
+/// Overridden in main(); null where there are no notifications, as in tests.
+final reminderSchedulerProvider = Provider<ReminderScheduler?>((ref) => null);
+
+/// The profile whose reminder was tapped, until the home screen acts on it.
+class OpenedReminder extends Notifier<int?> {
+  @override
+  int? build() => null;
+
+  void open(int profileId) => state = profileId;
+  void clear() => state = null;
+}
+
+final openedReminderProvider =
+    NotifierProvider<OpenedReminder, int?>(OpenedReminder.new);
 
 final profileRepositoryProvider =
     Provider((ref) => ProfileRepository(ref.watch(databaseProvider)));

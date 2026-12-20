@@ -67,6 +67,8 @@ extension Texts on AppLocalizations {
       '${temperatureNumber(centi, unit)} ${unitSymbol(unit)}';
 
   String timeText(DateTime at) => DateFormat.jm(localeName).format(at);
+  String minuteText(int minuteOfDay) =>
+      timeText(DateTime(2000, 1, 1, minuteOfDay ~/ 60, minuteOfDay % 60));
   String dateText(DateTime at) => DateFormat.yMMMd(localeName).format(at);
   String dateTimeText(DateTime at) => '${dateText(at)}, ${timeText(at)}';
 

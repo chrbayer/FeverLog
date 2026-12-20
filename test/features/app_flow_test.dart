@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:feverlog/app.dart';
 import 'package:feverlog/data/db/app_database.dart';
 import 'package:feverlog/domain/analysis.dart';
+import 'package:feverlog/domain/reminder.dart';
 import 'package:feverlog/features/analysis/fever_chart.dart';
 import 'package:feverlog/features/home/home_screen.dart';
 import 'package:feverlog/providers.dart';
@@ -112,6 +113,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(FeverChart), findsOneWidget);
       expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byIcon(Icons.notifications_none));
+      await tester.pumpAndSettle();
+      for (final mode in [ReminderMode.interval, ReminderMode.fixedTimes]) {
+        await tester.tap(find.byWidgetPredicate(
+            (w) => w is RadioListTile<ReminderMode> && w.value == mode));
+        await tester.pumpAndSettle();
+        expect(container.read(preferencesProvider).value!.reminderFor(1).mode,
+            mode);
+        expect(tester.takeException(), isNull);
+      }
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.notifications_active), findsOneWidget);
+
+      // As if the reminder had been tapped.
+      container.read(openedReminderProvider.notifier).open(1);
+      await tester.pumpAndSettle();
+      expect(find.text(de ? 'Neue Messung' : 'New reading'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.settings_outlined));
       await tester.pumpAndSettle();

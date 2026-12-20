@@ -9,6 +9,7 @@ import 'package:feverlog/data/repositories/profile_repository.dart';
 import 'package:feverlog/data/repositories/settings_repository.dart';
 import 'package:feverlog/domain/measurement_site.dart';
 import 'package:feverlog/domain/medication_kind.dart';
+import 'package:feverlog/domain/reminder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -68,6 +69,17 @@ void main() {
     expect((await db.select(db.measurements).get()).single.centiCelsius, 3790);
     expect(await db.select(db.episodes).get(), isEmpty);
     expect(await db.select(db.medications).get(), isEmpty);
+  });
+
+  test('a reminder is part of the backup and goes with its profile', () async {
+    final settings = SettingsRepository(db);
+    const config = ReminderConfig(mode: ReminderMode.fixedTimes, times: [480]);
+    await settings.setReminder(1, config);
+    final json = await BackupRepository(db).export();
+    await ProfileRepository(db).delete(1);
+    expect((await settings.read()).reminders, isEmpty);
+    await BackupRepository(db).import(json);
+    expect((await settings.read()).reminderFor(1).toJson(), config.toJson());
   });
 
   test('a bad file leaves the data alone', () async {

@@ -1,4 +1,5 @@
 import 'measurement_site.dart';
+import 'reminder.dart';
 import 'temperature.dart';
 
 /// Starting points in hundredths of a degree, relative to a rectal reading.
@@ -19,13 +20,20 @@ class Preferences {
   final Map<MeasurementSite, int> corrections;
   final DateTime? lastBackupAt;
 
+  /// By profile id; a missing one is off.
+  final Map<int, ReminderConfig> reminders;
+
   const Preferences({
     this.defaultProfileId,
     this.unit = TemperatureUnit.celsius,
     this.correctionEnabled = false,
     this.corrections = defaultCorrections,
     this.lastBackupAt,
+    this.reminders = const {},
   });
+
+  ReminderConfig reminderFor(int profileId) =>
+      reminders[profileId] ?? const ReminderConfig();
 
   /// The estimated core temperature, or null where no correction applies.
   /// Never stored: the measured value stays what the thermometer said.

@@ -820,6 +820,150 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'± {minutes} min'**
   String dayTimeTolerance(int minutes);
+
+  /// No description provided for @reminder.
+  ///
+  /// In de, this message translates to:
+  /// **'Erinnerung'**
+  String get reminder;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeit zum Fiebermessen'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Erinnerung'**
+  String get reminderOff;
+
+  /// No description provided for @reminderInterval.
+  ///
+  /// In de, this message translates to:
+  /// **'Einige Stunden nach der letzten Messung'**
+  String get reminderInterval;
+
+  /// No description provided for @reminderIntervalHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Einmal je Messung'**
+  String get reminderIntervalHint;
+
+  /// No description provided for @reminderFixed.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu festen Uhrzeiten'**
+  String get reminderFixed;
+
+  /// No description provided for @reminderFixedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Jeden Tag, außer es wurde in der Stunde davor schon gemessen'**
+  String get reminderFixedHint;
+
+  /// Interval after the last reading
+  ///
+  /// In de, this message translates to:
+  /// **'{hours, plural, =1{Nach 1 Stunde} other{Nach {hours} Stunden}}'**
+  String reminderHours(int hours);
+
+  /// No description provided for @reminderShorter.
+  ///
+  /// In de, this message translates to:
+  /// **'Kürzer'**
+  String get reminderShorter;
+
+  /// No description provided for @reminderLonger.
+  ///
+  /// In de, this message translates to:
+  /// **'Länger'**
+  String get reminderLonger;
+
+  /// No description provided for @reminderQuiet.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachtruhe'**
+  String get reminderQuiet;
+
+  /// No description provided for @reminderQuietHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Fällt eine Erinnerung hinein, kommt sie erst am Ende'**
+  String get reminderQuietHint;
+
+  /// Start of the quiet hours
+  ///
+  /// In de, this message translates to:
+  /// **'von {time}'**
+  String reminderFrom(String time);
+
+  /// End of the quiet hours
+  ///
+  /// In de, this message translates to:
+  /// **'bis {time}'**
+  String reminderTo(String time);
+
+  /// No description provided for @reminderAddTime.
+  ///
+  /// In de, this message translates to:
+  /// **'Uhrzeit hinzufügen'**
+  String get reminderAddTime;
+
+  /// When the next reminder comes
+  ///
+  /// In de, this message translates to:
+  /// **'Nächste Erinnerung: {date}'**
+  String reminderNext(String date);
+
+  /// No description provided for @reminderNextNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurzeit ist keine Erinnerung geplant'**
+  String get reminderNextNone;
+
+  /// No description provided for @reminderInexact.
+  ///
+  /// In de, this message translates to:
+  /// **'Android kann Erinnerungen einige Minuten verzögern, um Akku zu sparen.'**
+  String get reminderInexact;
+
+  /// No description provided for @reminderNotAllowed.
+  ///
+  /// In de, this message translates to:
+  /// **'Benachrichtigungen sind für FeverLog nicht erlaubt.'**
+  String get reminderNotAllowed;
+
+  /// No description provided for @reminderAllow.
+  ///
+  /// In de, this message translates to:
+  /// **'Erlauben'**
+  String get reminderAllow;
+
+  /// No description provided for @xiaomiTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wichtig auf Xiaomi-Geräten'**
+  String get xiaomiTitle;
+
+  /// No description provided for @xiaomiBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Xiaomi kann Erinnerungen löschen, sobald die App geschlossen wird. Erlaube FeverLog den Autostart und wähle beim Akku „Keine Beschränkungen“.'**
+  String get xiaomiBody;
+
+  /// No description provided for @xiaomiAutostart.
+  ///
+  /// In de, this message translates to:
+  /// **'Autostart öffnen'**
+  String get xiaomiAutostart;
+
+  /// No description provided for @xiaomiBattery.
+  ///
+  /// In de, this message translates to:
+  /// **'App-Einstellungen (Akku)'**
+  String get xiaomiBattery;
 }
 
 class _AppLocalizationsDelegate
