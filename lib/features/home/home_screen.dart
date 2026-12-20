@@ -35,11 +35,16 @@ class HomeScreen extends ConsumerWidget {
 
     final active = ref.watch(activeProfileProvider);
     if (active == null) return const ProfileEditorScreen(firstRun: true);
-    if (ref.watch(openedReminderProvider) != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) _openReminder(context, ref);
-      });
-    }
+    void openReminder() =>
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) _openReminder(context, ref);
+        });
+    // A covered screen is not rebuilt, so a tap while the app runs needs a
+    // listener; one before the first build is still waiting here.
+    ref.listen(openedReminderProvider, (_, id) {
+      if (id != null) openReminder();
+    });
+    if (ref.read(openedReminderProvider) != null) openReminder();
     return _ProfileHome(profile: active, preferences: preferences.value!);
   }
 

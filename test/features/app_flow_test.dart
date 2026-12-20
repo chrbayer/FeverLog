@@ -138,6 +138,12 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.settings_outlined));
       await tester.pumpAndSettle();
+      // Also while another screen covers the home screen.
+      container.read(openedReminderProvider.notifier).open(1);
+      await tester.pumpAndSettle();
+      expect(find.text(de ? 'Neue Messung' : 'New reading'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
