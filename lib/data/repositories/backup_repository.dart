@@ -21,72 +21,78 @@ class BackupFormatException implements Exception {
 
 /// The whole database as one JSON document. JSON rather than a copy of the
 /// file because an export from an older schema can still be read back.
+typedef _Contents = ({
+  List<ProfilesCompanion> profiles,
+  List<MeasurementsCompanion> measurements,
+  List<EpisodesCompanion> episodes,
+  List<MedicationsCompanion> medications,
+  List<AppSettingsCompanion> settings,
+});
+
 class BackupRepository {
   final AppDatabase _db;
 
   BackupRepository(this._db);
 
   Future<String> export() => _db.transaction(() async {
-        final profiles = await _db.select(_db.profiles).get();
-        final measurements = await _db.select(_db.measurements).get();
-        final episodes = await _db.select(_db.episodes).get();
-        final medications = await _db.select(_db.medications).get();
-        final settings = await _db.select(_db.appSettings).get();
-        return const JsonEncoder.withIndent('  ').convert({
-          'format': _backupMarker,
-          'schemaVersion': _db.schemaVersion,
-          'exportedAtMs': DateTime.now().millisecondsSinceEpoch,
-          'profiles': [
-            for (final p in profiles)
-              {
-                'id': p.id,
-                'name': p.name,
-                'colorIndex': p.colorIndex,
-                'birthDate': p.birthDate,
-                'createdAtMs': p.createdAtMs,
-              },
-          ],
-          'measurements': [
-            for (final m in measurements)
-              {
-                'id': m.id,
-                'profileId': m.profileId,
-                'measuredAtMs': m.measuredAtMs,
-                'centiCelsius': m.centiCelsius,
-                'site': m.site.name,
-                'method': m.method.name,
-                'note': m.note,
-              },
-          ],
-          'episodes': [
-            for (final e in episodes)
-              {
-                'id': e.id,
-                'profileId': e.profileId,
-                'name': e.name,
-                'startedAtMs': e.startedAtMs,
-                'endedAtMs': e.endedAtMs,
-              },
-          ],
-          'medications': [
-            for (final m in medications)
-              {
-                'id': m.id,
-                'profileId': m.profileId,
-                'takenAtMs': m.takenAtMs,
-                'name': m.name,
-                'kind': m.kind.name,
-                'dose': m.dose,
-                'note': m.note,
-              },
-          ],
-          'settings': {for (final s in settings) s.settingKey: s.settingValue},
-        });
-      });
+    final profiles = await _db.select(_db.profiles).get();
+    final measurements = await _db.select(_db.measurements).get();
+    final episodes = await _db.select(_db.episodes).get();
+    final medications = await _db.select(_db.medications).get();
+    final settings = await _db.select(_db.appSettings).get();
+    return const JsonEncoder.withIndent('  ').convert({
+      'format': _backupMarker,
+      'schemaVersion': _db.schemaVersion,
+      'exportedAtMs': DateTime.now().millisecondsSinceEpoch,
+      'profiles': [
+        for (final p in profiles)
+          {
+            'id': p.id,
+            'name': p.name,
+            'colorIndex': p.colorIndex,
+            'birthDate': p.birthDate,
+            'createdAtMs': p.createdAtMs,
+          },
+      ],
+      'measurements': [
+        for (final m in measurements)
+          {
+            'id': m.id,
+            'profileId': m.profileId,
+            'measuredAtMs': m.measuredAtMs,
+            'centiCelsius': m.centiCelsius,
+            'site': m.site.name,
+            'method': m.method.name,
+            'note': m.note,
+          },
+      ],
+      'episodes': [
+        for (final e in episodes)
+          {
+            'id': e.id,
+            'profileId': e.profileId,
+            'name': e.name,
+            'startedAtMs': e.startedAtMs,
+            'endedAtMs': e.endedAtMs,
+          },
+      ],
+      'medications': [
+        for (final m in medications)
+          {
+            'id': m.id,
+            'profileId': m.profileId,
+            'takenAtMs': m.takenAtMs,
+            'name': m.name,
+            'kind': m.kind.name,
+            'dose': m.dose,
+            'note': m.note,
+          },
+      ],
+      'settings': {for (final s in settings) s.settingKey: s.settingValue},
+    });
+  });
 
-  /// Replaces everything with the contents of [json] and returns the number
-  /// of measurements. All or nothing: on any error the old data stays.
-  Future<int> import(String json) async {
+  _Contents _parse(String json) {
     final List<ProfilesCompanion> profiles;
     final List<MeasurementsCompanion> measurements;
     final List<EpisodesCompanion> episodes;
@@ -148,7 +154,9 @@ class BackupRepository {
       settings = [
         for (final s in (data['settings'] as Map<String, dynamic>).entries)
           AppSettingsCompanion.insert(
-              settingKey: s.key, settingValue: s.value as String),
+            settingKey: s.key,
+            settingValue: s.value as String,
+          ),
       ];
     } on BackupFormatException {
       rethrow;
@@ -156,6 +164,24 @@ class BackupRepository {
       // A cast, a missing key, an unknown name: damaged either way.
       throw const BackupFormatException(BackupError.notABackup);
     }
+    return (
+      profiles: profiles,
+      measurements: measurements,
+      episodes: episodes,
+      medications: medications,
+      settings: settings,
+    );
+  }
+
+  /// Throws a [BackupFormatException] if [json] cannot be restored, before
+  /// anyone is asked to replace their data with it.
+  void check(String json) => _parse(json);
+
+  /// Replaces everything with the contents of [json] and returns the number
+  /// of measurements. All or nothing: on any error the old data stays.
+  Future<int> import(String json) async {
+    final (:profiles, :measurements, :episodes, :medications, :settings) =
+        _parse(json);
 
     await _db.transaction(() async {
       await _db.delete(_db.measurements).go();

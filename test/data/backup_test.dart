@@ -85,6 +85,7 @@ void main() {
   test('a bad file leaves the data alone', () async {
     final repository = BackupRepository(db);
     final good = await repository.export();
+    repository.check(good);
     final bad = {
       'nonsense': BackupError.notABackup,
       '[]': BackupError.notABackup,
@@ -94,6 +95,10 @@ void main() {
           BackupError.tooNew,
     };
     for (final MapEntry(key: json, value: error) in bad.entries) {
+      expect(
+          () => repository.check(json),
+          throwsA(isA<BackupFormatException>()
+              .having((e) => e.error, 'error', error)));
       await expectLater(
           repository.import(json),
           throwsA(isA<BackupFormatException>()

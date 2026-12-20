@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/backup_crypto.dart';
 import '../../data/repositories/backup_repository.dart';
 import '../../l10n/l10n.dart';
+import '../../platform/open_document.dart';
 import '../../platform/share_file.dart';
 import '../../providers.dart';
 import '../common/busy.dart';
@@ -64,15 +64,15 @@ class BackupActions {
     final repository = ref.read(backupRepositoryProvider);
     final selection = ref.read(selectedProfileProvider.notifier);
     try {
-      // No type filter: file managers label JSON too differently.
-      final file = await openFile();
-      if (file == null) return;
-      var text = utf8.decode(await file.readAsBytes(), allowMalformed: true);
+      final bytes = await openDocument();
+      if (bytes == null) return;
+      var text = utf8.decode(bytes, allowMalformed: true);
       if (isEncryptedBackup(text)) {
         final clear = await _decrypt(text);
         if (clear == null) return;
         text = clear;
       }
+      repository.check(text);
       if (!context.mounted) return;
       final confirmed = await showDialog<bool>(
         context: context,
