@@ -155,12 +155,6 @@ abstract class AppLocalizations {
   /// **'Messung bearbeiten'**
   String get editMeasurement;
 
-  /// No description provided for @noMeasurements.
-  ///
-  /// In de, this message translates to:
-  /// **'Noch keine Messungen'**
-  String get noMeasurements;
-
   /// No description provided for @lastMeasurement.
   ///
   /// In de, this message translates to:
@@ -386,7 +380,7 @@ abstract class AppLocalizations {
   /// How many measurements go with the profile
   ///
   /// In de, this message translates to:
-  /// **'{count, plural, =0{Das Profil enthält keine Messungen.} =1{Eine Messung wird endgültig mitgelöscht.} other{{count} Messungen werden endgültig mitgelöscht.}}'**
+  /// **'{count, plural, =0{Seine Medikamente und Episoden werden endgültig mitgelöscht.} =1{Eine Messung sowie alle Medikamente und Episoden werden endgültig mitgelöscht.} other{{count} Messungen sowie alle Medikamente und Episoden werden endgültig mitgelöscht.}}'**
   String deleteProfileBody(int count);
 
   /// No description provided for @unit.
@@ -464,7 +458,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupImportBody.
   ///
   /// In de, this message translates to:
-  /// **'Alle Profile, Messungen und Einstellungen werden durch den Inhalt der Sicherung ersetzt.'**
+  /// **'Alle Profile mit ihren Daten und alle Einstellungen werden durch den Inhalt der Sicherung ersetzt.'**
   String get backupImportBody;
 
   /// No description provided for @replace.
@@ -520,6 +514,294 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Datenbank teilen'**
   String get startupErrorShare;
+
+  /// No description provided for @tabLog.
+  ///
+  /// In de, this message translates to:
+  /// **'Verlauf'**
+  String get tabLog;
+
+  /// No description provided for @tabAnalysis.
+  ///
+  /// In de, this message translates to:
+  /// **'Auswertung'**
+  String get tabAnalysis;
+
+  /// No description provided for @tabEpisodes.
+  ///
+  /// In de, this message translates to:
+  /// **'Episoden'**
+  String get tabEpisodes;
+
+  /// No description provided for @noEntries.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Einträge'**
+  String get noEntries;
+
+  /// No description provided for @addMedication.
+  ///
+  /// In de, this message translates to:
+  /// **'Medikament erfassen'**
+  String get addMedication;
+
+  /// No description provided for @newMedication.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues Medikament'**
+  String get newMedication;
+
+  /// No description provided for @editMedication.
+  ///
+  /// In de, this message translates to:
+  /// **'Medikament bearbeiten'**
+  String get editMedication;
+
+  /// No description provided for @medication.
+  ///
+  /// In de, this message translates to:
+  /// **'Medikament'**
+  String get medication;
+
+  /// No description provided for @medications.
+  ///
+  /// In de, this message translates to:
+  /// **'Medikamente'**
+  String get medications;
+
+  /// No description provided for @medicationDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Medikament gelöscht'**
+  String get medicationDeleted;
+
+  /// No description provided for @dose.
+  ///
+  /// In de, this message translates to:
+  /// **'Dosis'**
+  String get dose;
+
+  /// No description provided for @doseHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. 250 mg oder 5 ml'**
+  String get doseHint;
+
+  /// No description provided for @kind.
+  ///
+  /// In de, this message translates to:
+  /// **'Art'**
+  String get kind;
+
+  /// No description provided for @kindAntipyretic.
+  ///
+  /// In de, this message translates to:
+  /// **'Fiebersenker'**
+  String get kindAntipyretic;
+
+  /// No description provided for @kindAntibiotic.
+  ///
+  /// In de, this message translates to:
+  /// **'Antibiotikum'**
+  String get kindAntibiotic;
+
+  /// No description provided for @kindCortisone.
+  ///
+  /// In de, this message translates to:
+  /// **'Kortison'**
+  String get kindCortisone;
+
+  /// No description provided for @kindOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Anderes'**
+  String get kindOther;
+
+  /// No description provided for @paracetamol.
+  ///
+  /// In de, this message translates to:
+  /// **'Paracetamol'**
+  String get paracetamol;
+
+  /// No description provided for @ibuprofen.
+  ///
+  /// In de, this message translates to:
+  /// **'Ibuprofen'**
+  String get ibuprofen;
+
+  /// No description provided for @newEpisode.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Episode'**
+  String get newEpisode;
+
+  /// No description provided for @editEpisode.
+  ///
+  /// In de, this message translates to:
+  /// **'Episode bearbeiten'**
+  String get editEpisode;
+
+  /// No description provided for @addEpisode.
+  ///
+  /// In de, this message translates to:
+  /// **'Episode'**
+  String get addEpisode;
+
+  /// No description provided for @episodeDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Episode gelöscht, Messungen bleiben erhalten'**
+  String get episodeDeleted;
+
+  /// No description provided for @noEpisodes.
+  ///
+  /// In de, this message translates to:
+  /// **'Eine Episode fasst alle Messungen und Medikamente einer Krankheit zusammen, zum Beispiel „Grippe“.'**
+  String get noEpisodes;
+
+  /// No description provided for @episodeNameHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Grippe'**
+  String get episodeNameHint;
+
+  /// No description provided for @episodeStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Beginn'**
+  String get episodeStart;
+
+  /// No description provided for @episodeEnd.
+  ///
+  /// In de, this message translates to:
+  /// **'Ende'**
+  String get episodeEnd;
+
+  /// No description provided for @episodeRunning.
+  ///
+  /// In de, this message translates to:
+  /// **'Läuft noch'**
+  String get episodeRunning;
+
+  /// No description provided for @episodeRunningHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Messungen gehören automatisch dazu'**
+  String get episodeRunningHint;
+
+  /// No description provided for @episodeEndBeforeStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Ende liegt vor dem Beginn'**
+  String get episodeEndBeforeStart;
+
+  /// Start of a running episode
+  ///
+  /// In de, this message translates to:
+  /// **'seit {date}'**
+  String since(String date);
+
+  /// No description provided for @showAnalysis.
+  ///
+  /// In de, this message translates to:
+  /// **'Auswertung anzeigen'**
+  String get showAnalysis;
+
+  /// Error, names the other episode
+  ///
+  /// In de, this message translates to:
+  /// **'Überschneidet sich mit „{name}“'**
+  String episodeOverlaps(String name);
+
+  /// Number of readings in an episode
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Keine Messungen} =1{Eine Messung} other{{count} Messungen}}'**
+  String measurementCount(int count);
+
+  /// Highest temperature of an episode
+  ///
+  /// In de, this message translates to:
+  /// **'max. {value}'**
+  String maxValue(String value);
+
+  /// No description provided for @range24h.
+  ///
+  /// In de, this message translates to:
+  /// **'24 Stunden'**
+  String get range24h;
+
+  /// No description provided for @range7d.
+  ///
+  /// In de, this message translates to:
+  /// **'7 Tage'**
+  String get range7d;
+
+  /// No description provided for @range30d.
+  ///
+  /// In de, this message translates to:
+  /// **'30 Tage'**
+  String get range30d;
+
+  /// No description provided for @rangeCustom.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeitraum …'**
+  String get rangeCustom;
+
+  /// No description provided for @noMeasurementsInRange.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Messungen in diesem Zeitraum'**
+  String get noMeasurementsInRange;
+
+  /// No description provided for @statMax.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstwert'**
+  String get statMax;
+
+  /// No description provided for @statMin.
+  ///
+  /// In de, this message translates to:
+  /// **'Tiefstwert'**
+  String get statMin;
+
+  /// No description provided for @statAverage.
+  ///
+  /// In de, this message translates to:
+  /// **'Durchschnitt'**
+  String get statAverage;
+
+  /// No description provided for @statCount.
+  ///
+  /// In de, this message translates to:
+  /// **'Messungen'**
+  String get statCount;
+
+  /// Label; value is the threshold
+  ///
+  /// In de, this message translates to:
+  /// **'Fieberdauer ab {value} (geschätzt)'**
+  String statFeverTime(String value);
+
+  /// Duration in hours and minutes
+  ///
+  /// In de, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String durationHm(int hours, int minutes);
+
+  /// No description provided for @correctedNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Korrektur nach Messort'**
+  String get correctedNote;
+
+  /// Screen reader summary of the chart
+  ///
+  /// In de, this message translates to:
+  /// **'Temperaturverlauf, {count} Messungen, {min} bis {max}'**
+  String chartLabel(int count, String min, String max);
 }
 
 class _AppLocalizationsDelegate

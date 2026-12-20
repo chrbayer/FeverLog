@@ -1,0 +1,102 @@
+import 'temperature.dart';
+
+/// From [from] to [to], both included.
+class Period {
+  final DateTime from;
+  final DateTime to;
+
+  const Period(this.from, this.to);
+
+  bool contains(DateTime at) => !at.isBefore(from) && !at.isAfter(to);
+
+  /// Whether the two share more than a boundary.
+  bool overlaps(Period other) =>
+      from.isBefore(other.to) && other.from.isBefore(to);
+}
+
+/// What the analysis looks at, as chosen; a [Period] is worked out from it.
+sealed class AnalysisRange {
+  const AnalysisRange();
+}
+
+class LastHours extends AnalysisRange {
+  final int hours;
+
+  const LastHours(this.hours);
+
+  static const day = LastHours(24);
+  static const week = LastHours(7 * 24);
+  static const month = LastHours(30 * 24);
+
+  Period period(DateTime now) =>
+      Period(now.subtract(Duration(hours: hours)), now);
+}
+
+/// Whole days, both included.
+class CustomDays extends AnalysisRange {
+  final DateTime first;
+  final DateTime last;
+
+  const CustomDays(this.first, this.last);
+
+  Period get period => Period(
+        DateTime(first.year, first.month, first.day),
+        DateTime(last.year, last.month, last.day + 1)
+            .subtract(const Duration(milliseconds: 1)),
+      );
+}
+
+class EpisodeRange extends AnalysisRange {
+  final int episodeId;
+
+  const EpisodeRange(this.episodeId);
+}
+
+typedef FeverPoint = ({DateTime at, int centi});
+
+/// Readings further apart say nothing about the time between them.
+const maxInterpolationGap = Duration(hours: 12);
+
+class FeverStats {
+  final int count;
+  final int max;
+  final int min;
+  final int average;
+
+  /// Estimated: between two readings the temperature is taken to have
+  /// changed evenly.
+  final Duration feverTime;
+
+  const FeverStats._(
+      this.count, this.max, this.min, this.average, this.feverTime);
+
+  /// [points] in order of time; null without any.
+  static FeverStats? of(List<FeverPoint> points) {
+    if (points.isEmpty) return null;
+    var max = points.first.centi;
+    var min = max;
+    var sum = 0;
+    var feverMs = 0.0;
+    for (final (i, point) in points.indexed) {
+      if (point.centi > max) max = point.centi;
+      if (point.centi < min) min = point.centi;
+      sum += point.centi;
+      if (i > 0) feverMs += _feverMs(points[i - 1], point);
+    }
+    return FeverStats._(points.length, max, min, (sum / points.length).round(),
+        Duration(milliseconds: feverMs.round()));
+  }
+
+  static double _feverMs(FeverPoint a, FeverPoint b) {
+    final gap = b.at.difference(a.at);
+    if (gap > maxInterpolationGap) return 0;
+    final ms = gap.inMilliseconds.toDouble();
+    final aFever = a.centi >= feverThreshold;
+    final bFever = b.centi >= feverThreshold;
+    if (aFever && bFever) return ms;
+    if (!aFever && !bFever) return 0;
+    final high = aFever ? a.centi : b.centi;
+    final low = aFever ? b.centi : a.centi;
+    return ms * (high - feverThreshold) / (high - low);
+  }
+}

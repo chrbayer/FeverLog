@@ -36,6 +36,9 @@ int? parseTemperature(String input, TemperatureUnit unit) {
   return _plausible(shifted) ? shifted : null;
 }
 
+/// From here on it counts as fever.
+const feverThreshold = 3800;
+
 /// Coarse bands for colour and label. Orientation, not a diagnosis.
 enum FeverLevel {
   none,
@@ -45,7 +48,7 @@ enum FeverLevel {
 
   static FeverLevel of(int centiCelsius) => switch (centiCelsius) {
         < 3750 => none,
-        < 3800 => elevated,
+        < feverThreshold => elevated,
         < 3900 => fever,
         _ => high,
       };

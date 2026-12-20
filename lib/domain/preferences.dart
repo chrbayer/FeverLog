@@ -35,6 +35,11 @@ class Preferences {
     return centiCelsius + offset;
   }
 
+  /// The estimate where there is one, else the reading itself: what
+  /// readings from different sites are compared by.
+  int effective(int centiCelsius, MeasurementSite site) =>
+      estimate(centiCelsius, site) ?? centiCelsius;
+
   FeverLevel level(int centiCelsius, MeasurementSite site) =>
-      FeverLevel.of(estimate(centiCelsius, site) ?? centiCelsius);
+      FeverLevel.of(effective(centiCelsius, site));
 }

@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/measurement_site.dart';
+import '../domain/medication_kind.dart';
 import '../domain/temperature.dart';
 import 'app_localizations.dart';
 
@@ -31,6 +32,20 @@ extension Texts on AppLocalizations {
         MeasurementMethod.contact => methodContact,
         MeasurementMethod.infrared => methodInfrared,
       };
+
+  String kindName(MedicationKind kind) => switch (kind) {
+        MedicationKind.antipyretic => kindAntipyretic,
+        MedicationKind.antibiotic => kindAntibiotic,
+        MedicationKind.cortisone => kindCortisone,
+        MedicationKind.other => kindOther,
+      };
+
+  String durationText(Duration d) =>
+      durationHm(d.inHours, d.inMinutes.remainder(60));
+
+  /// "since …" while [to] is open.
+  String spanText(DateTime from, DateTime? to) =>
+      to == null ? since(dateText(from)) : '${dateText(from)} – ${dateText(to)}';
 
   String levelName(FeverLevel level) => switch (level) {
         FeverLevel.none => levelNone,

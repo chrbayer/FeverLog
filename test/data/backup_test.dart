@@ -2,10 +2,13 @@ import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:feverlog/data/db/app_database.dart';
 import 'package:feverlog/data/repositories/backup_repository.dart';
+import 'package:feverlog/data/repositories/episode_repository.dart';
 import 'package:feverlog/data/repositories/measurement_repository.dart';
+import 'package:feverlog/data/repositories/medication_repository.dart';
 import 'package:feverlog/data/repositories/profile_repository.dart';
 import 'package:feverlog/data/repositories/settings_repository.dart';
 import 'package:feverlog/domain/measurement_site.dart';
+import 'package:feverlog/domain/medication_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -24,6 +27,14 @@ void main() {
       method: MeasurementMethod.infrared,
       note: const Value('nach dem Schlafen'),
     ));
+    await EpisodeRepository(db).add(EpisodesCompanion.insert(
+        profileId: id, name: 'Grippe', startedAtMs: 500));
+    await MedicationRepository(db).add(MedicationsCompanion.insert(
+        profileId: id,
+        takenAtMs: 1500,
+        name: 'Ibuprofen',
+        kind: MedicationKind.antipyretic,
+        dose: const Value('5 ml')));
     await SettingsRepository(db).setDefaultProfile(id);
   });
   tearDown(() => db.close());
@@ -37,8 +48,26 @@ void main() {
         await db.select(db.profiles).get());
     expect(await other.select(other.measurements).get(),
         await db.select(db.measurements).get());
+    expect(await other.select(other.episodes).get(),
+        await db.select(db.episodes).get());
+    expect(await other.select(other.medications).get(),
+        await db.select(db.medications).get());
     expect(await other.select(other.appSettings).get(),
         await db.select(db.appSettings).get());
+  });
+
+  test('a backup from schema 1 can still be read', () async {
+    const json = '''
+{"format": "feverlog_backup", "schemaVersion": 1, "exportedAtMs": 1,
+ "profiles": [{"id": 4, "name": "Alt", "colorIndex": 0, "birthDate": null,
+   "createdAtMs": 1}],
+ "measurements": [{"id": 9, "profileId": 4, "measuredAtMs": 2,
+   "centiCelsius": 3790, "site": "oral", "method": "contact", "note": ""}],
+ "settings": {"unit": "celsius"}}''';
+    expect(await BackupRepository(db).import(json), 1);
+    expect((await db.select(db.measurements).get()).single.centiCelsius, 3790);
+    expect(await db.select(db.episodes).get(), isEmpty);
+    expect(await db.select(db.medications).get(), isEmpty);
   });
 
   test('a bad file leaves the data alone', () async {
@@ -49,7 +78,7 @@ void main() {
       '[]': BackupError.notABackup,
       '{"format":"other"}': BackupError.notABackup,
       good.replaceFirst('"ear"', '"toe"'): BackupError.notABackup,
-      good.replaceFirst('"schemaVersion": 1', '"schemaVersion": 999'):
+      good.replaceFirst('"schemaVersion": $currentSchemaVersion', '"schemaVersion": 999'):
           BackupError.tooNew,
     };
     for (final MapEntry(key: json, value: error) in bad.entries) {
@@ -80,5 +109,7 @@ void main() {
     expect(await profiles.measurementCount(row.profileId), 1);
     await profiles.delete(row.profileId);
     expect(await db.select(db.measurements).get(), isEmpty);
+    expect(await db.select(db.episodes).get(), isEmpty);
+    expect(await db.select(db.medications).get(), isEmpty);
   });
 }

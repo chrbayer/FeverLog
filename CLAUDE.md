@@ -25,6 +25,8 @@ Das ist die wichtigste Regel. Auf dem Telefon liegen echte Daten.
 
 Zeitstempel sind Epoch-Millisekunden, Temperaturen Hundertstel °C. Gespeichert
 wird immer der abgelesene Wert; die Korrektur wird nur zur Anzeige berechnet.
+Episoden sind Zeiträume: Messungen und Medikamente gehören über ihre Uhrzeit
+dazu, nicht über eine Spalte. Episoden eines Profils überschneiden sich nicht.
 
 ## Sprache und Schichten
 

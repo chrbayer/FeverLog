@@ -2,9 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/db/app_database.dart';
 import 'data/repositories/backup_repository.dart';
+import 'data/repositories/episode_repository.dart';
 import 'data/repositories/measurement_repository.dart';
+import 'data/repositories/medication_repository.dart';
 import 'data/repositories/profile_repository.dart';
 import 'data/repositories/settings_repository.dart';
+import 'domain/analysis.dart';
 import 'domain/preferences.dart';
 
 /// Overridden in main() with the database that is already open.
@@ -15,6 +18,10 @@ final profileRepositoryProvider =
     Provider((ref) => ProfileRepository(ref.watch(databaseProvider)));
 final measurementRepositoryProvider =
     Provider((ref) => MeasurementRepository(ref.watch(databaseProvider)));
+final episodeRepositoryProvider =
+    Provider((ref) => EpisodeRepository(ref.watch(databaseProvider)));
+final medicationRepositoryProvider =
+    Provider((ref) => MedicationRepository(ref.watch(databaseProvider)));
 final settingsRepositoryProvider =
     Provider((ref) => SettingsRepository(ref.watch(databaseProvider)));
 final backupRepositoryProvider =
@@ -29,6 +36,36 @@ final preferencesProvider = StreamProvider<Preferences>(
 final measurementsProvider = StreamProvider.family<List<Measurement>, int>(
     (ref, profileId) =>
         ref.watch(measurementRepositoryProvider).watchFor(profileId));
+
+final episodesProvider = StreamProvider.family<List<Episode>, int>(
+    (ref, profileId) =>
+        ref.watch(episodeRepositoryProvider).watchFor(profileId));
+
+final medicationsProvider = StreamProvider.family<List<Medication>, int>(
+    (ref, profileId) =>
+        ref.watch(medicationRepositoryProvider).watchFor(profileId));
+
+enum HomeTab { log, analysis, episodes }
+
+class SelectedTab extends Notifier<HomeTab> {
+  @override
+  HomeTab build() => HomeTab.log;
+
+  void select(HomeTab tab) => state = tab;
+}
+
+final selectedTabProvider =
+    NotifierProvider<SelectedTab, HomeTab>(SelectedTab.new);
+
+class SelectedRange extends Notifier<AnalysisRange> {
+  @override
+  AnalysisRange build() => LastHours.week;
+
+  void select(AnalysisRange range) => state = range;
+}
+
+final selectedRangeProvider =
+    NotifierProvider<SelectedRange, AnalysisRange>(SelectedRange.new);
 
 /// The profile picked since the app started; null means the default one.
 class SelectedProfile extends Notifier<int?> {

@@ -8,7 +8,10 @@ import '../../domain/measurement_site.dart';
 import '../../domain/temperature.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
-import '../profiles/profile_avatar.dart';
+import '../common/date_time_buttons.dart';
+import '../common/save_bar.dart';
+import '../common/undo_snack_bar.dart';
+import '../profiles/profile_header.dart';
 
 /// Records a measurement for [profile], or edits [measurement]. [previous]
 /// is the latest one and preselects site and method.
@@ -67,27 +70,6 @@ class _MeasurementEditorScreenState
     super.dispose();
   }
 
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _at.isAfter(now) ? now : _at,
-      firstDate: DateTime(2000),
-      lastDate: now,
-    );
-    if (picked == null || !mounted) return;
-    _setTime(DateTime(
-        picked.year, picked.month, picked.day, _at.hour, _at.minute));
-  }
-
-  Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-        context: context, initialTime: TimeOfDay.fromDateTime(_at));
-    if (picked == null || !mounted) return;
-    _setTime(
-        DateTime(_at.year, _at.month, _at.day, picked.hour, picked.minute));
-  }
-
   void _setTime(DateTime at) => setState(() {
         _at = at;
         _inFuture = at.isAfter(DateTime.now());
@@ -134,15 +116,10 @@ class _MeasurementEditorScreenState
     final measurement = widget.measurement!;
     await repository.delete(measurement.id);
     navigator.pop();
-    messenger.showSnackBar(SnackBar(
-      content: Text(l10n.measurementDeleted),
-      persist: false,
-      duration: const Duration(seconds: 10),
-      action: SnackBarAction(
-        label: l10n.undo,
-        onPressed: () => repository.restore(measurement),
-      ),
-    ));
+    showUndoSnackBar(messenger,
+        message: l10n.measurementDeleted,
+        undoLabel: l10n.undo,
+        onUndo: () => repository.restore(measurement));
   }
 
   @override
@@ -170,19 +147,7 @@ class _MeasurementEditorScreenState
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              // Whose reading this is matters most at night with two sick
-              // children.
-              Row(
-                children: [
-                  ProfileAvatar(widget.profile, radius: 16),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(widget.profile.name,
-                        style: theme.textTheme.titleMedium),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
+              ProfileHeader(widget.profile),
               TextFormField(
                 controller: _temperature,
                 autofocus: widget.measurement == null,
@@ -208,30 +173,11 @@ class _MeasurementEditorScreenState
                         : null,
               ),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.calendar_today_outlined),
-                      label: Text(l10n.dateText(_at),
-                          semanticsLabel: '${l10n.date} ${l10n.dateText(_at)}'),
-                      onPressed: _pickDate,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.schedule),
-                      label: Text(l10n.timeText(_at),
-                          semanticsLabel: '${l10n.time} ${l10n.timeText(_at)}'),
-                      onPressed: _pickTime,
-                    ),
-                  ),
-                ],
+              DateTimeButtons(
+                value: _at,
+                onChanged: _setTime,
+                errorText: _inFuture ? l10n.timeInFuture : null,
               ),
-              if (_inFuture)
-                Text(l10n.timeInFuture,
-                    style: TextStyle(color: theme.colorScheme.error)),
               const SizedBox(height: 16),
               Text(l10n.site, style: theme.textTheme.labelLarge),
               Wrap(
@@ -273,20 +219,7 @@ class _MeasurementEditorScreenState
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(16),
-        child: Padding(
-          // Keeps the button above the keyboard, within reach of the thumb.
-          padding:
-              EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-          child: FilledButton(
-            onPressed: _busy ? null : _save,
-            style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52)),
-            child: Text(l10n.save),
-          ),
-        ),
-      ),
+      bottomNavigationBar: SaveBar(onPressed: _busy ? null : _save),
     );
   }
 }

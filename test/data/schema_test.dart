@@ -3,8 +3,17 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:feverlog/data/db/app_database.dart';
 import 'package:feverlog/data/db/open_database.dart';
+import 'package:feverlog/domain/measurement_site.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
+
+Future<String> schemaOf(AppDatabase db) async {
+  final rows = await db
+      .customSelect("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL "
+          "AND name NOT LIKE 'sqlite_%' ORDER BY type DESC, name")
+      .get();
+  return '${rows.map((r) => r.read<String>('sql')).join(';\n')};\n';
+}
 
 /// The measurements on a phone are in exactly the schema of the version that
 /// wrote them. These tests keep the tables from changing unnoticed.
@@ -12,11 +21,7 @@ void main() {
   test('the tables match the recorded schema of this version', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    final rows = await db
-        .customSelect("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL "
-            "AND name NOT LIKE 'sqlite_%' ORDER BY type DESC, name")
-        .get();
-    final schema = '${rows.map((r) => r.read<String>('sql')).join(';\n')};\n';
+    final schema = await schemaOf(db);
 
     final file = File('test/data/schemas/v$currentSchemaVersion.sql');
     // Only ever writes a new version; a recorded one is never replaced.
@@ -30,6 +35,36 @@ void main() {
     expect(schema, file.readAsStringSync(),
         reason: 'raise currentSchemaVersion and write a migration');
   });
+
+  for (var from = 1; from < currentSchemaVersion; from++) {
+    test('data from schema $from survives the migration', () async {
+      final db = AppDatabase(NativeDatabase.memory(setup: (raw) {
+        raw.execute(File('test/data/schemas/v$from.sql').readAsStringSync());
+        raw.execute('''
+          INSERT INTO profiles VALUES (3, 'Mia', 2, '2020-02-29', 5);
+          INSERT INTO measurements
+            VALUES (7, 3, 1000, 3850, 'ear', 'infrared', 'nachts');
+          INSERT INTO app_settings VALUES ('defaultProfileId', '3');
+        ''');
+        raw.userVersion = from;
+      }));
+      addTearDown(db.close);
+
+      final profile = (await db.select(db.profiles).get()).single;
+      expect((profile.id, profile.name, profile.birthDate),
+          (3, 'Mia', '2020-02-29'));
+      final row = (await db.select(db.measurements).get()).single;
+      expect((row.id, row.profileId, row.measuredAtMs, row.centiCelsius),
+          (7, 3, 1000, 3850));
+      expect((row.site, row.method, row.note),
+          (MeasurementSite.ear, MeasurementMethod.infrared, 'nachts'));
+      expect((await db.select(db.appSettings).get()).single.settingValue, '3');
+      expect(await schemaOf(db),
+          File('test/data/schemas/v$currentSchemaVersion.sql')
+              .readAsStringSync(),
+          reason: 'migrated and fresh databases must be the same');
+    });
+  }
 
   group('snapshotBeforeMigration', () {
     late Directory dir;

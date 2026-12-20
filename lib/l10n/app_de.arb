@@ -10,15 +10,31 @@
   "addMeasurement": "Messung",
   "newMeasurement": "Neue Messung",
   "editMeasurement": "Messung bearbeiten",
-  "noMeasurements": "Noch keine Messungen",
   "lastMeasurement": "Letzte Messung",
   "today": "Heute",
   "yesterday": "Gestern",
   "estimateValue": "geschätzt {value}",
-  "@estimateValue": {"description": "Corrected temperature shown next to the measured one", "placeholders": {"value": {"type": "String"}}},
+  "@estimateValue": {
+    "description": "Corrected temperature shown next to the measured one",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "temperature": "Temperatur",
   "temperatureInvalid": "Bitte einen Wert von {min} bis {max} eingeben",
-  "@temperatureInvalid": {"description": "Error for an implausible temperature", "placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}},
+  "@temperatureInvalid": {
+    "description": "Error for an implausible temperature",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
   "site": "Messort",
   "siteRectal": "Rektal",
   "siteOral": "Oral",
@@ -45,40 +61,209 @@
   "nameMissing": "Bitte einen Namen eingeben",
   "color": "Farbe",
   "colorNumber": "Farbe {number}",
-  "@colorNumber": {"description": "Screen reader label of a colour swatch", "placeholders": {"number": {"type": "int"}}},
+  "@colorNumber": {
+    "description": "Screen reader label of a colour swatch",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "birthDate": "Geburtsdatum (optional)",
   "remove": "Entfernen",
   "defaultProfile": "Standardprofil",
   "defaultProfileHint": "Beim Start der App ausgewählt",
   "deleteProfileTitle": "Profil „{name}“ löschen?",
-  "@deleteProfileTitle": {"description": "Title of the confirmation dialog", "placeholders": {"name": {"type": "String"}}},
-  "deleteProfileBody": "{count, plural, =0{Das Profil enthält keine Messungen.} =1{Eine Messung wird endgültig mitgelöscht.} other{{count} Messungen werden endgültig mitgelöscht.}}",
-  "@deleteProfileBody": {"description": "How many measurements go with the profile", "placeholders": {"count": {"type": "int"}}},
+  "@deleteProfileTitle": {
+    "description": "Title of the confirmation dialog",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileBody": "{count, plural, =0{Seine Medikamente und Episoden werden endgültig mitgelöscht.} =1{Eine Messung sowie alle Medikamente und Episoden werden endgültig mitgelöscht.} other{{count} Messungen sowie alle Medikamente und Episoden werden endgültig mitgelöscht.}}",
+  "@deleteProfileBody": {
+    "description": "How many measurements go with the profile",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "unit": "Einheit",
   "correction": "Korrektur nach Messort",
   "correctionHint": "Zeigt neben dem Messwert eine Schätzung der Kerntemperatur. Allgemeingültige Umrechnungen gibt es nicht, die Werte sind nur Anhaltspunkte.",
   "decrease": "{site}: verringern",
-  "@decrease": {"description": "Tooltip, lowers the correction of a site", "placeholders": {"site": {"type": "String"}}},
+  "@decrease": {
+    "description": "Tooltip, lowers the correction of a site",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
   "increase": "{site}: erhöhen",
-  "@increase": {"description": "Tooltip, raises the correction of a site", "placeholders": {"site": {"type": "String"}}},
+  "@increase": {
+    "description": "Tooltip, raises the correction of a site",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
   "backup": "Sicherung",
   "backupExport": "Sicherung erstellen",
   "backupNever": "Noch nie gesichert",
   "backupLast": "Zuletzt: {date}",
-  "@backupLast": {"description": "When the last backup was made", "placeholders": {"date": {"type": "String"}}},
+  "@backupLast": {
+    "description": "When the last backup was made",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "backupImport": "Sicherung einspielen",
   "backupPlain": "Die Datei ist unverschlüsselt",
   "backupImportTitle": "Alle Daten ersetzen?",
-  "backupImportBody": "Alle Profile, Messungen und Einstellungen werden durch den Inhalt der Sicherung ersetzt.",
+  "backupImportBody": "Alle Profile mit ihren Daten und alle Einstellungen werden durch den Inhalt der Sicherung ersetzt.",
   "replace": "Ersetzen",
   "backupImported": "{count, plural, =1{Eine Messung eingespielt} other{{count} Messungen eingespielt}}",
-  "@backupImported": {"description": "Confirmation after restoring a backup", "placeholders": {"count": {"type": "int"}}},
+  "@backupImported": {
+    "description": "Confirmation after restoring a backup",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupNotABackup": "Das ist keine lesbare FeverLog-Sicherung. Es wurde nichts geändert.",
   "backupTooNew": "Die Sicherung stammt aus einer neueren App-Version. Es wurde nichts geändert.",
   "backupFailed": "Das hat nicht geklappt. Deine Daten sind unverändert.",
   "version": "Version {version}",
-  "@version": {"description": "App version in the settings", "placeholders": {"version": {"type": "String"}}},
+  "@version": {
+    "description": "App version in the settings",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "startupErrorTitle": "Die Datenbank lässt sich nicht öffnen",
   "startupErrorBody": "Deine Messwerte sind noch auf dem Gerät. Deinstalliere die App nicht und lösche nicht ihre Daten. Du kannst die Datenbankdateien hier vorsorglich herausgeben.",
-  "startupErrorShare": "Datenbank teilen"
+  "startupErrorShare": "Datenbank teilen",
+  "tabLog": "Verlauf",
+  "tabAnalysis": "Auswertung",
+  "tabEpisodes": "Episoden",
+  "noEntries": "Noch keine Einträge",
+  "addMedication": "Medikament erfassen",
+  "newMedication": "Neues Medikament",
+  "editMedication": "Medikament bearbeiten",
+  "medication": "Medikament",
+  "medications": "Medikamente",
+  "medicationDeleted": "Medikament gelöscht",
+  "dose": "Dosis",
+  "doseHint": "z. B. 250 mg oder 5 ml",
+  "kind": "Art",
+  "kindAntipyretic": "Fiebersenker",
+  "kindAntibiotic": "Antibiotikum",
+  "kindCortisone": "Kortison",
+  "kindOther": "Anderes",
+  "paracetamol": "Paracetamol",
+  "ibuprofen": "Ibuprofen",
+  "newEpisode": "Neue Episode",
+  "editEpisode": "Episode bearbeiten",
+  "addEpisode": "Episode",
+  "episodeDeleted": "Episode gelöscht, Messungen bleiben erhalten",
+  "noEpisodes": "Eine Episode fasst alle Messungen und Medikamente einer Krankheit zusammen, zum Beispiel „Grippe“.",
+  "episodeNameHint": "z. B. Grippe",
+  "episodeStart": "Beginn",
+  "episodeEnd": "Ende",
+  "episodeRunning": "Läuft noch",
+  "episodeRunningHint": "Neue Messungen gehören automatisch dazu",
+  "episodeEndBeforeStart": "Das Ende liegt vor dem Beginn",
+  "since": "seit {date}",
+  "@since": {
+    "description": "Start of a running episode",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "showAnalysis": "Auswertung anzeigen",
+  "episodeOverlaps": "Überschneidet sich mit „{name}“",
+  "@episodeOverlaps": {
+    "description": "Error, names the other episode",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "measurementCount": "{count, plural, =0{Keine Messungen} =1{Eine Messung} other{{count} Messungen}}",
+  "@measurementCount": {
+    "description": "Number of readings in an episode",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "maxValue": "max. {value}",
+  "@maxValue": {
+    "description": "Highest temperature of an episode",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "range24h": "24 Stunden",
+  "range7d": "7 Tage",
+  "range30d": "30 Tage",
+  "rangeCustom": "Zeitraum …",
+  "noMeasurementsInRange": "Keine Messungen in diesem Zeitraum",
+  "statMax": "Höchstwert",
+  "statMin": "Tiefstwert",
+  "statAverage": "Durchschnitt",
+  "statCount": "Messungen",
+  "statFeverTime": "Fieberdauer ab {value} (geschätzt)",
+  "@statFeverTime": {
+    "description": "Label; value is the threshold",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHm": "{hours} h {minutes} min",
+  "@durationHm": {
+    "description": "Duration in hours and minutes",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "correctedNote": "Mit Korrektur nach Messort",
+  "chartLabel": "Temperaturverlauf, {count} Messungen, {min} bis {max}",
+  "@chartLabel": {
+    "description": "Screen reader summary of the chart",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  }
 }

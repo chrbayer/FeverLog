@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:feverlog/app.dart';
 import 'package:feverlog/data/db/app_database.dart';
+import 'package:feverlog/features/analysis/fever_chart.dart';
 import 'package:feverlog/features/home/home_screen.dart';
 import 'package:feverlog/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,7 +40,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Mia'), findsOneWidget);
 
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(find.byIcon(Icons.add));
       await tester.pumpAndSettle();
       await tester.tap(save);
       await tester.pumpAndSettle();
@@ -63,6 +64,35 @@ void main() {
       await tester.tap(find.text(de ? 'Rückgängig' : 'Undo'));
       await tester.pumpAndSettle();
       expect(await db.select(db.measurements).get(), [row]);
+
+      // A medication, and an episode that starts now.
+      await tester.tap(find.byType(FloatingActionButton).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ibuprofen'));
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect((await db.select(db.medications).get()).single.name, 'Ibuprofen');
+
+      await tester.tap(find.text(de ? 'Episoden' : 'Episodes'));
+      await tester.pumpAndSettle();
+      for (final (name, count) in [('Grippe', 1), ('Husten', 1)]) {
+        await tester.tap(find.byIcon(Icons.add));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextFormField), name);
+        await tester.tap(save);
+        await tester.pumpAndSettle();
+        expect(await db.select(db.episodes).get(), hasLength(count),
+            reason: 'a second running episode would overlap');
+      }
+      expect(find.textContaining(de ? 'Überschneidet' : 'Overlaps'),
+          findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(de ? 'Auswertung' : 'Analysis'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FeverChart), findsOneWidget);
+      expect(tester.takeException(), isNull);
 
       await tester.tap(find.byIcon(Icons.settings_outlined));
       await tester.pumpAndSettle();

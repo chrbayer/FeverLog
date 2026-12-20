@@ -40,9 +40,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editMeasurement => 'Edit reading';
 
   @override
-  String get noMeasurements => 'No readings yet';
-
-  @override
   String get lastMeasurement => 'Latest reading';
 
   @override
@@ -167,9 +164,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count readings will be permanently deleted with it.',
-      one: 'One reading will be permanently deleted with it.',
-      zero: 'The profile has no readings.',
+      other:
+          '$count readings and all medications and episodes will be permanently deleted with it.',
+      one: 'One reading and all medications and episodes will be permanently deleted with it.',
+      zero: 'Its medications and episodes will be permanently deleted with it.',
     );
     return '$_temp0';
   }
@@ -219,7 +217,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupImportBody =>
-      'All profiles, readings and settings will be replaced with the contents of the backup.';
+      'All profiles with their data and all settings will be replaced with the contents of the backup.';
 
   @override
   String get replace => 'Replace';
@@ -260,4 +258,170 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startupErrorShare => 'Share database';
+
+  @override
+  String get tabLog => 'Log';
+
+  @override
+  String get tabAnalysis => 'Analysis';
+
+  @override
+  String get tabEpisodes => 'Episodes';
+
+  @override
+  String get noEntries => 'No entries yet';
+
+  @override
+  String get addMedication => 'Record medication';
+
+  @override
+  String get newMedication => 'New medication';
+
+  @override
+  String get editMedication => 'Edit medication';
+
+  @override
+  String get medication => 'Medication';
+
+  @override
+  String get medications => 'Medications';
+
+  @override
+  String get medicationDeleted => 'Medication deleted';
+
+  @override
+  String get dose => 'Dose';
+
+  @override
+  String get doseHint => 'e.g. 250 mg or 5 ml';
+
+  @override
+  String get kind => 'Kind';
+
+  @override
+  String get kindAntipyretic => 'Fever reducer';
+
+  @override
+  String get kindAntibiotic => 'Antibiotic';
+
+  @override
+  String get kindCortisone => 'Cortisone';
+
+  @override
+  String get kindOther => 'Other';
+
+  @override
+  String get paracetamol => 'Paracetamol';
+
+  @override
+  String get ibuprofen => 'Ibuprofen';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get editEpisode => 'Edit episode';
+
+  @override
+  String get addEpisode => 'Episode';
+
+  @override
+  String get episodeDeleted => 'Episode deleted, its readings are kept';
+
+  @override
+  String get noEpisodes =>
+      'An episode groups all readings and medications of one illness, for example “Flu”.';
+
+  @override
+  String get episodeNameHint => 'e.g. Flu';
+
+  @override
+  String get episodeStart => 'Start';
+
+  @override
+  String get episodeEnd => 'End';
+
+  @override
+  String get episodeRunning => 'Still ongoing';
+
+  @override
+  String get episodeRunningHint => 'New readings are included automatically';
+
+  @override
+  String get episodeEndBeforeStart => 'The end is before the start';
+
+  @override
+  String since(String date) {
+    return 'since $date';
+  }
+
+  @override
+  String get showAnalysis => 'Show analysis';
+
+  @override
+  String episodeOverlaps(String name) {
+    return 'Overlaps with “$name”';
+  }
+
+  @override
+  String measurementCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count readings',
+      one: 'One reading',
+      zero: 'No readings',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String maxValue(String value) {
+    return 'max. $value';
+  }
+
+  @override
+  String get range24h => '24 hours';
+
+  @override
+  String get range7d => '7 days';
+
+  @override
+  String get range30d => '30 days';
+
+  @override
+  String get rangeCustom => 'Dates…';
+
+  @override
+  String get noMeasurementsInRange => 'No readings in this period';
+
+  @override
+  String get statMax => 'Highest';
+
+  @override
+  String get statMin => 'Lowest';
+
+  @override
+  String get statAverage => 'Average';
+
+  @override
+  String get statCount => 'Readings';
+
+  @override
+  String statFeverTime(String value) {
+    return 'Time with fever from $value (estimated)';
+  }
+
+  @override
+  String durationHm(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get correctedNote => 'Corrected by site';
+
+  @override
+  String chartLabel(int count, String min, String max) {
+    return 'Temperature chart, $count readings, $min to $max';
+  }
 }

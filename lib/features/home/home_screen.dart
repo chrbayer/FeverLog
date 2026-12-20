@@ -6,7 +6,13 @@ import '../../domain/preferences.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../../theme/app_theme.dart';
+import '../analysis/analysis_tab.dart';
+import '../episodes/episode_editor_screen.dart';
+import '../episodes/episode_period.dart';
+import '../episodes/episodes_tab.dart';
 import '../measurement/measurement_editor_screen.dart';
+import '../medication/medication_editor_screen.dart';
+import '../medication/medication_tile.dart';
 import '../profiles/profile_avatar.dart';
 import '../profiles/profile_editor_screen.dart';
 import '../profiles/profile_sheet.dart';
@@ -39,18 +45,42 @@ class _ProfileHome extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final measurements = ref.watch(measurementsProvider(profile.id));
-    final rows = measurements.value;
+    final tab = ref.watch(selectedTabProvider);
+    final measurementsValue = ref.watch(measurementsProvider(profile.id));
+    final medicationsValue = ref.watch(medicationsProvider(profile.id));
+    final episodesValue = ref.watch(episodesProvider(profile.id));
+    final measurements = measurementsValue.value;
+    final medications = medicationsValue.value;
+    final episodes = episodesValue.value;
+    final failed = measurementsValue.hasError ||
+        medicationsValue.hasError ||
+        episodesValue.hasError;
+    final loaded =
+        measurements != null && medications != null && episodes != null;
 
-    void open([Measurement? measurement]) => Navigator.push(
-        context,
-        MaterialPageRoute(
-            builder: (_) => MeasurementEditorScreen(
-                  profile: profile,
-                  unit: preferences.unit,
-                  measurement: measurement,
-                  previous: rows?.firstOrNull,
-                )));
+    void push(Widget screen) => Navigator.push(
+        context, MaterialPageRoute<void>(builder: (_) => screen));
+
+    void editMeasurement([Measurement? measurement]) =>
+        push(MeasurementEditorScreen(
+          profile: profile,
+          unit: preferences.unit,
+          measurement: measurement,
+          previous: measurements?.firstOrNull,
+        ));
+
+    void editMedication([Medication? medication]) =>
+        push(MedicationEditorScreen(
+          profile: profile,
+          medication: medication,
+          previous: medications ?? const [],
+        ));
+
+    void editEpisode([Episode? episode]) => push(EpisodeEditorScreen(
+          profile: profile,
+          episode: episode,
+          existing: episodes ?? const [],
+        ));
 
     return Scaffold(
       appBar: AppBar(
@@ -74,53 +104,144 @@ class _ProfileHome extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             tooltip: l10n.settings,
-            onPressed: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const SettingsScreen())),
+            onPressed: () => push(const SettingsScreen()),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: rows == null ? null : open,
-        icon: const Icon(Icons.add),
-        label: Text(l10n.addMeasurement),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab.index,
+        onDestinationSelected: (i) =>
+            ref.read(selectedTabProvider.notifier).select(HomeTab.values[i]),
+        destinations: [
+          NavigationDestination(
+              icon: const Icon(Icons.list), label: l10n.tabLog),
+          NavigationDestination(
+              icon: const Icon(Icons.show_chart), label: l10n.tabAnalysis),
+          NavigationDestination(
+              icon: const Icon(Icons.sick_outlined), label: l10n.tabEpisodes),
+        ],
       ),
-      body: switch (rows) {
-        null => Center(
-            child: measurements.hasError ? Text(l10n.loadError) : null),
-        [] => Center(child: Text(l10n.noMeasurements)),
-        _ => _MeasurementList(
-            rows: rows, preferences: preferences, onTap: open),
-      },
+      floatingActionButton: !loaded
+          ? null
+          : switch (tab) {
+              HomeTab.log => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FloatingActionButton(
+                      heroTag: 'medication',
+                      onPressed: editMedication,
+                      tooltip: l10n.addMedication,
+                      child: const Icon(Icons.medication_outlined),
+                    ),
+                    const SizedBox(width: 12),
+                    FloatingActionButton.extended(
+                      heroTag: 'measurement',
+                      onPressed: editMeasurement,
+                      icon: const Icon(Icons.add),
+                      label: Text(l10n.addMeasurement),
+                    ),
+                  ],
+                ),
+              HomeTab.analysis => null,
+              HomeTab.episodes => FloatingActionButton.extended(
+                  heroTag: 'episode',
+                  onPressed: editEpisode,
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.addEpisode),
+                ),
+            },
+      body: failed
+          ? Center(child: Text(l10n.loadError))
+          : !loaded
+              ? const SizedBox()
+              : switch (tab) {
+                  HomeTab.log => _Log(
+                      measurements: measurements,
+                      medications: medications,
+                      running: episodes
+                          .where((e) => e.endedAtMs == null)
+                          .firstOrNull,
+                      preferences: preferences,
+                      onMeasurement: editMeasurement,
+                      onMedication: editMedication,
+                    ),
+                  HomeTab.analysis => AnalysisTab(
+                      measurements: measurements,
+                      medications: medications,
+                      episodes: episodes,
+                      preferences: preferences,
+                      onEditMedication: editMedication,
+                    ),
+                  HomeTab.episodes => EpisodesTab(
+                      episodes: episodes,
+                      measurements: measurements,
+                      preferences: preferences,
+                      onEdit: editEpisode,
+                    ),
+                },
     );
   }
 }
 
-class _MeasurementList extends StatelessWidget {
-  final List<Measurement> rows;
+/// Measurements and medications in one timeline, newest first.
+class _Log extends StatelessWidget {
+  final List<Measurement> measurements;
+  final List<Medication> medications;
+  final Episode? running;
   final Preferences preferences;
-  final void Function(Measurement) onTap;
+  final void Function(Measurement) onMeasurement;
+  final void Function(Medication) onMedication;
 
-  const _MeasurementList(
-      {required this.rows, required this.preferences, required this.onTap});
+  const _Log({
+    required this.measurements,
+    required this.medications,
+    required this.running,
+    required this.preferences,
+    required this.onMeasurement,
+    required this.onMedication,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final now = DateTime.now();
+    final entries = [
+      for (final m in measurements)
+        (
+          ms: m.measuredAtMs,
+          tile: _MeasurementTile(
+              row: m, preferences: preferences, onTap: onMeasurement) as Widget
+        ),
+      for (final m in medications)
+        (ms: m.takenAtMs, tile: MedicationTile(m, onTap: onMedication)),
+    ]..sort((a, b) => b.ms.compareTo(a.ms));
     String day(int i) => l10n.dayText(
-        DateTime.fromMillisecondsSinceEpoch(rows[i].measuredAtMs), now);
+        DateTime.fromMillisecondsSinceEpoch(entries[i].ms), now);
+
+    final header = [
+      if (running case final episode?)
+        ListTile(
+          leading: const Icon(Icons.sick_outlined),
+          title: Text(episode.name),
+          subtitle: Text(l10n.spanText(episode.startedAt, null)),
+        ),
+      if (measurements.isNotEmpty)
+        _LatestCard(latest: measurements.first, preferences: preferences),
+      if (entries.isEmpty)
+        Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(l10n.noEntries, textAlign: TextAlign.center),
+        ),
+    ];
 
     return ListView.builder(
-      // Room for the last row to scroll clear of the button.
+      // Room for the last row to scroll clear of the buttons.
       padding: const EdgeInsets.only(bottom: 96),
-      itemCount: rows.length + 1,
+      itemCount: header.length + entries.length,
       itemBuilder: (context, index) {
-        if (index == 0) {
-          return _LatestCard(latest: rows.first, preferences: preferences);
-        }
-        final i = index - 1;
-        final tile = _MeasurementTile(
-            row: rows[i], preferences: preferences, onTap: onTap);
+        if (index < header.length) return header[index];
+        final i = index - header.length;
+        final tile = entries[i].tile;
         if (i > 0 && day(i) == day(i - 1)) return tile;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

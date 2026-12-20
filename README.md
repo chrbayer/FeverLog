@@ -11,16 +11,19 @@ Fertig:
 
 - mehrere Profile, eines davon als Standard
 - Messungen mit Temperatur, Zeitpunkt, Messort, Methode und Notiz
+- Medikamente, die das Fieber beeinflussen oder den Verlauf erklären
+- Episoden, die Messungen und Medikamente einer Krankheit zusammenfassen
+- Diagramm und Kennzahlen für 24 Stunden, 7 oder 30 Tage, einen freien
+  Zeitraum oder eine Episode
 - einstellbare Korrektur je Messort, als Schätzung neben dem Messwert
 - °C und °F, Deutsch und Englisch, helles und dunkles Design
 - Sicherung als Datei und Wiederherstellung (unverschlüsselt)
 
 Geplant:
 
-1. Episoden, Medikamente, Diagramm und Auswertung nach Zeiträumen
-2. Erinnerung an die nächste Messung
-3. PDF-Report und optional verschlüsselte Sicherung
-4. Veröffentlichung bei F-Droid
+1. Erinnerung an die nächste Messung
+2. PDF-Report und optional verschlüsselte Sicherung
+3. Veröffentlichung bei F-Droid
 
 Die Fieberstufen und Korrekturwerte sind Anhaltspunkte und ersetzen keine
 ärztliche Beurteilung.

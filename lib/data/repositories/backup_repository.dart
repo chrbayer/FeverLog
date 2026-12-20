@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../domain/measurement_site.dart';
+import '../../domain/medication_kind.dart';
 import '../db/app_database.dart';
 
 const _backupMarker = 'feverlog_backup';
@@ -28,6 +29,8 @@ class BackupRepository {
   Future<String> export() => _db.transaction(() async {
         final profiles = await _db.select(_db.profiles).get();
         final measurements = await _db.select(_db.measurements).get();
+        final episodes = await _db.select(_db.episodes).get();
+        final medications = await _db.select(_db.medications).get();
         final settings = await _db.select(_db.appSettings).get();
         return const JsonEncoder.withIndent('  ').convert({
           'format': _backupMarker,
@@ -55,6 +58,28 @@ class BackupRepository {
                 'note': m.note,
               },
           ],
+          'episodes': [
+            for (final e in episodes)
+              {
+                'id': e.id,
+                'profileId': e.profileId,
+                'name': e.name,
+                'startedAtMs': e.startedAtMs,
+                'endedAtMs': e.endedAtMs,
+              },
+          ],
+          'medications': [
+            for (final m in medications)
+              {
+                'id': m.id,
+                'profileId': m.profileId,
+                'takenAtMs': m.takenAtMs,
+                'name': m.name,
+                'kind': m.kind.name,
+                'dose': m.dose,
+                'note': m.note,
+              },
+          ],
           'settings': {for (final s in settings) s.settingKey: s.settingValue},
         });
       });
@@ -64,6 +89,8 @@ class BackupRepository {
   Future<int> import(String json) async {
     final List<ProfilesCompanion> profiles;
     final List<MeasurementsCompanion> measurements;
+    final List<EpisodesCompanion> episodes;
+    final List<MedicationsCompanion> medications;
     final List<AppSettingsCompanion> settings;
     try {
       final data = jsonDecode(json) as Map<String, dynamic>;
@@ -95,6 +122,29 @@ class BackupRepository {
             note: Value(m['note'] as String? ?? ''),
           ),
       ];
+      // Both missing in backups from schema 1.
+      episodes = [
+        for (final e in data['episodes'] as List? ?? const [])
+          EpisodesCompanion.insert(
+            id: Value(e['id'] as int),
+            profileId: e['profileId'] as int,
+            name: e['name'] as String,
+            startedAtMs: e['startedAtMs'] as int,
+            endedAtMs: Value(e['endedAtMs'] as int?),
+          ),
+      ];
+      medications = [
+        for (final m in data['medications'] as List? ?? const [])
+          MedicationsCompanion.insert(
+            id: Value(m['id'] as int),
+            profileId: m['profileId'] as int,
+            takenAtMs: m['takenAtMs'] as int,
+            name: m['name'] as String,
+            kind: MedicationKind.values.byName(m['kind'] as String),
+            dose: Value(m['dose'] as String? ?? ''),
+            note: Value(m['note'] as String? ?? ''),
+          ),
+      ];
       settings = [
         for (final s in (data['settings'] as Map<String, dynamic>).entries)
           AppSettingsCompanion.insert(
@@ -109,11 +159,15 @@ class BackupRepository {
 
     await _db.transaction(() async {
       await _db.delete(_db.measurements).go();
+      await _db.delete(_db.episodes).go();
+      await _db.delete(_db.medications).go();
       await _db.delete(_db.profiles).go();
       await _db.delete(_db.appSettings).go();
       await _db.batch((b) {
         b.insertAll(_db.profiles, profiles);
         b.insertAll(_db.measurements, measurements);
+        b.insertAll(_db.episodes, episodes);
+        b.insertAll(_db.medications, medications);
         b.insertAll(_db.appSettings, settings);
       });
     });
