@@ -71,13 +71,10 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.upload_file_outlined),
               title: Text(l10n.backupExport),
-              subtitle: Text([
-                switch (preferences.lastBackupAt) {
-                  final at? => l10n.backupLast(l10n.dateTimeText(at)),
-                  null => l10n.backupNever,
-                },
-                l10n.backupPlain,
-              ].join('\n')),
+              subtitle: Text(switch (preferences.lastBackupAt) {
+                final at? => l10n.backupLast(l10n.dateTimeText(at)),
+                null => l10n.backupNever,
+              }),
               onTap: backup.export,
             ),
             ListTile(

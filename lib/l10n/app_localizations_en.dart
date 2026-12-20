@@ -530,4 +530,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get correctionNone => 'No estimate while this is 0.0';
+
+  @override
+  String get reportShare => 'Share as PDF';
+
+  @override
+  String get reportTitle => 'Fever report';
+
+  @override
+  String get reportFailed => 'The report could not be created.';
+
+  @override
+  String reportBorn(String date) {
+    return 'born $date';
+  }
+
+  @override
+  String reportCreated(String date) {
+    return 'Created with FeverLog on $date';
+  }
+
+  @override
+  String reportPage(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
+  String get reportEstimate => 'Estimated';
+
+  @override
+  String get reportEstimates =>
+      'Chart and figures use the estimated values where there are any.';
+
+  @override
+  String get reportDisclaimer =>
+      'Self-measured and self-recorded values. Time with fever and estimated values are approximations.';
+
+  @override
+  String get backupEncrypt => 'Encrypt with a password';
+
+  @override
+  String get backupPasswordWarning =>
+      'Without this password the backup can never be opened again';
+
+  @override
+  String get backupCreate => 'Create';
+
+  @override
+  String get backupEncrypted => 'Encrypted backup';
+
+  @override
+  String get backupWrongPassword =>
+      'The password is wrong or the file is damaged.';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get passwordRepeat => 'Repeat password';
+
+  @override
+  String passwordTooShort(int count) {
+    return 'At least $count characters';
+  }
+
+  @override
+  String get passwordMismatch => 'The passwords differ';
+
+  @override
+  String get passwordShow => 'Show password';
+
+  @override
+  String get passwordHide => 'Hide password';
+
+  @override
+  String get open => 'Open';
 }

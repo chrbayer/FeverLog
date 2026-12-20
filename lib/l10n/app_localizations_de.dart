@@ -532,4 +532,79 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get correctionNone => 'Keine Schätzung, solange hier 0,0 steht';
+
+  @override
+  String get reportShare => 'Als PDF teilen';
+
+  @override
+  String get reportTitle => 'Fieberprotokoll';
+
+  @override
+  String get reportFailed => 'Der Report konnte nicht erstellt werden.';
+
+  @override
+  String reportBorn(String date) {
+    return 'geb. $date';
+  }
+
+  @override
+  String reportCreated(String date) {
+    return 'Erstellt mit FeverLog am $date';
+  }
+
+  @override
+  String reportPage(int page, int count) {
+    return 'Seite $page von $count';
+  }
+
+  @override
+  String get reportEstimate => 'Geschätzt';
+
+  @override
+  String get reportEstimates =>
+      'Diagramm und Kennzahlen verwenden die geschätzten Werte, wo es welche gibt.';
+
+  @override
+  String get reportDisclaimer =>
+      'Selbst gemessene und eingetragene Werte. Fieberdauer und geschätzte Werte sind Näherungen.';
+
+  @override
+  String get backupEncrypt => 'Mit Passwort verschlüsseln';
+
+  @override
+  String get backupPasswordWarning =>
+      'Ohne dieses Passwort lässt sich die Sicherung nie wieder öffnen';
+
+  @override
+  String get backupCreate => 'Erstellen';
+
+  @override
+  String get backupEncrypted => 'Verschlüsselte Sicherung';
+
+  @override
+  String get backupWrongPassword =>
+      'Das Passwort ist falsch oder die Datei beschädigt.';
+
+  @override
+  String get password => 'Passwort';
+
+  @override
+  String get passwordRepeat => 'Passwort wiederholen';
+
+  @override
+  String passwordTooShort(int count) {
+    return 'Mindestens $count Zeichen';
+  }
+
+  @override
+  String get passwordMismatch => 'Die Passwörter sind verschieden';
+
+  @override
+  String get passwordShow => 'Passwort zeigen';
+
+  @override
+  String get passwordHide => 'Passwort verbergen';
+
+  @override
+  String get open => 'Öffnen';
 }

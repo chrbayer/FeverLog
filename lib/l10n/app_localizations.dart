@@ -970,6 +970,132 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Keine Schätzung, solange hier 0,0 steht'**
   String get correctionNone;
+
+  /// No description provided for @reportShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Als PDF teilen'**
+  String get reportShare;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Fieberprotokoll'**
+  String get reportTitle;
+
+  /// No description provided for @reportFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Report konnte nicht erstellt werden.'**
+  String get reportFailed;
+
+  /// Date of birth in the report
+  ///
+  /// In de, this message translates to:
+  /// **'geb. {date}'**
+  String reportBorn(String date);
+
+  /// Footer of the report
+  ///
+  /// In de, this message translates to:
+  /// **'Erstellt mit FeverLog am {date}'**
+  String reportCreated(String date);
+
+  /// Footer of the report
+  ///
+  /// In de, this message translates to:
+  /// **'Seite {page} von {count}'**
+  String reportPage(int page, int count);
+
+  /// No description provided for @reportEstimate.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschätzt'**
+  String get reportEstimate;
+
+  /// No description provided for @reportEstimates.
+  ///
+  /// In de, this message translates to:
+  /// **'Diagramm und Kennzahlen verwenden die geschätzten Werte, wo es welche gibt.'**
+  String get reportEstimates;
+
+  /// No description provided for @reportDisclaimer.
+  ///
+  /// In de, this message translates to:
+  /// **'Selbst gemessene und eingetragene Werte. Fieberdauer und geschätzte Werte sind Näherungen.'**
+  String get reportDisclaimer;
+
+  /// No description provided for @backupEncrypt.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Passwort verschlüsseln'**
+  String get backupEncrypt;
+
+  /// No description provided for @backupPasswordWarning.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne dieses Passwort lässt sich die Sicherung nie wieder öffnen'**
+  String get backupPasswordWarning;
+
+  /// No description provided for @backupCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Erstellen'**
+  String get backupCreate;
+
+  /// No description provided for @backupEncrypted.
+  ///
+  /// In de, this message translates to:
+  /// **'Verschlüsselte Sicherung'**
+  String get backupEncrypted;
+
+  /// No description provided for @backupWrongPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Passwort ist falsch oder die Datei beschädigt.'**
+  String get backupWrongPassword;
+
+  /// No description provided for @password.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort'**
+  String get password;
+
+  /// No description provided for @passwordRepeat.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort wiederholen'**
+  String get passwordRepeat;
+
+  /// Error for a short password
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestens {count} Zeichen'**
+  String passwordTooShort(int count);
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Passwörter sind verschieden'**
+  String get passwordMismatch;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort zeigen'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort verbergen'**
+  String get passwordHide;
+
+  /// No description provided for @open.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffnen'**
+  String get open;
 }
 
 class _AppLocalizationsDelegate

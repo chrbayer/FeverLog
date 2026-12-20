@@ -19,12 +19,13 @@ Fertig:
   Uhrzeiten
 - einstellbare Korrektur je Messort, als Schätzung neben dem Messwert
 - °C und °F, Deutsch und Englisch, helles und dunkles Design
-- Sicherung als Datei und Wiederherstellung (unverschlüsselt)
+- PDF-Report für die Arztpraxis, genau für die gewählte Auswertung
+- Sicherung als Datei, auf Wunsch mit Passwort verschlüsselt, und
+  Wiederherstellung
 
 Geplant:
 
-1. PDF-Report und optional verschlüsselte Sicherung
-2. Veröffentlichung bei F-Droid
+- Veröffentlichung bei F-Droid
 
 Die Fieberstufen und Korrekturwerte sind Anhaltspunkte und ersetzen keine
 ärztliche Beurteilung.
@@ -56,4 +57,6 @@ Zum Bauen `FEVERLOG_KEYSTORE_PATH` und `FEVERLOG_KEYSTORE_PASS` setzen.
 
 ## Lizenz
 
-GPL-3.0-or-later, siehe [LICENSE](LICENSE).
+GPL-3.0-or-later, siehe [LICENSE](LICENSE). Die Schrift Roboto in
+`assets/fonts/` steht unter der
+[Apache-Lizenz 2.0](assets/fonts/Roboto_LICENSE.txt).

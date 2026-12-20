@@ -21,6 +21,12 @@ Das ist die wichtigste Regel. Auf dem Telefon liegen echte Daten.
   „FeverLog Dev“ (`.dev`), einer eigenen App neben der echten.
 - Die echte App nie deinstallieren und nie `pm clear` darauf ausführen.
 
+## Verschlüsselte Sicherung
+
+`data/backup_crypto.dart`: AES-256-GCM, Schlüssel per Argon2id aus dem
+Passwort, Parameter stehen in der Datei. Das Format nie so ändern, dass
+Älteres nicht mehr lesbar ist; dafür gibt es `version`.
+
 ## Daten
 
 Zeitstempel sind Epoch-Millisekunden, Temperaturen Hundertstel °C. Gespeichert

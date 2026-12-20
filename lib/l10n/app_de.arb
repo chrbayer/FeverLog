@@ -341,5 +341,61 @@
   "xiaomiBody": "Xiaomi kann Erinnerungen löschen, sobald die App geschlossen wird. Erlaube FeverLog den Autostart und wähle beim Akku „Keine Beschränkungen“.",
   "xiaomiAutostart": "Autostart öffnen",
   "xiaomiBattery": "App-Einstellungen (Akku)",
-  "correctionNone": "Keine Schätzung, solange hier 0,0 steht"
+  "correctionNone": "Keine Schätzung, solange hier 0,0 steht",
+  "reportShare": "Als PDF teilen",
+  "reportTitle": "Fieberprotokoll",
+  "reportFailed": "Der Report konnte nicht erstellt werden.",
+  "reportBorn": "geb. {date}",
+  "@reportBorn": {
+    "description": "Date of birth in the report",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportCreated": "Erstellt mit FeverLog am {date}",
+  "@reportCreated": {
+    "description": "Footer of the report",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPage": "Seite {page} von {count}",
+  "@reportPage": {
+    "description": "Footer of the report",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportEstimate": "Geschätzt",
+  "reportEstimates": "Diagramm und Kennzahlen verwenden die geschätzten Werte, wo es welche gibt.",
+  "reportDisclaimer": "Selbst gemessene und eingetragene Werte. Fieberdauer und geschätzte Werte sind Näherungen.",
+  "backupEncrypt": "Mit Passwort verschlüsseln",
+  "backupPasswordWarning": "Ohne dieses Passwort lässt sich die Sicherung nie wieder öffnen",
+  "backupCreate": "Erstellen",
+  "backupEncrypted": "Verschlüsselte Sicherung",
+  "backupWrongPassword": "Das Passwort ist falsch oder die Datei beschädigt.",
+  "password": "Passwort",
+  "passwordRepeat": "Passwort wiederholen",
+  "passwordTooShort": "Mindestens {count} Zeichen",
+  "@passwordTooShort": {
+    "description": "Error for a short password",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordMismatch": "Die Passwörter sind verschieden",
+  "passwordShow": "Passwort zeigen",
+  "passwordHide": "Passwort verbergen",
+  "open": "Öffnen"
 }

@@ -8,7 +8,7 @@ import '../db/app_database.dart';
 
 const _backupMarker = 'feverlog_backup';
 
-enum BackupError { notABackup, tooNew }
+enum BackupError { notABackup, tooNew, wrongPassword }
 
 class BackupFormatException implements Exception {
   final BackupError error;

@@ -6,6 +6,7 @@ import 'package:feverlog/domain/analysis.dart';
 import 'package:feverlog/domain/reminder.dart';
 import 'package:feverlog/features/analysis/fever_chart.dart';
 import 'package:feverlog/features/home/home_screen.dart';
+import 'package:feverlog/features/settings/backup_dialogs.dart';
 import 'package:feverlog/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -138,6 +139,24 @@ void main() {
       await tester.tap(find.byIcon(Icons.settings_outlined));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+          find.byIcon(Icons.upload_file_outlined), 200,
+          scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(find.byIcon(Icons.upload_file_outlined));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.upload_file_outlined));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(
+          of: find.byType(AlertDialog), matching: find.byType(Switch)));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(PasswordField).first, 'lang genug');
+      await tester.enterText(find.byType(PasswordField).last, 'vertippt!');
+      await tester.tap(find.text(de ? 'Erstellen' : 'Create'));
+      await tester.pumpAndSettle();
+      expect(find.text(de ? 'Die Passwörter sind verschieden'
+          : 'The passwords differ'), findsOneWidget);
+      await tester.tap(find.text(de ? 'Abbrechen' : 'Cancel'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
           find.byIcon(Icons.settings_backup_restore), 200,

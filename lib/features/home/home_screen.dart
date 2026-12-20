@@ -208,6 +208,7 @@ class _ProfileHome extends ConsumerWidget {
                       onMedication: editMedication,
                     ),
                   HomeTab.analysis => AnalysisTab(
+                      profile: profile,
                       measurements: measurements,
                       medications: medications,
                       episodes: episodes,

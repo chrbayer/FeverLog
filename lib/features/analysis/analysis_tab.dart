@@ -10,9 +10,12 @@ import '../../providers.dart';
 import '../episodes/episode_period.dart';
 import '../measurement/measurement_tile.dart';
 import '../medication/medication_tile.dart';
+import '../report/report_pdf.dart';
+import '../report/share_report.dart';
 import 'fever_chart.dart';
 
 class AnalysisTab extends ConsumerWidget {
+  final Profile profile;
   final List<Measurement> measurements;
   final List<Medication> medications;
   final List<Episode> episodes;
@@ -22,6 +25,7 @@ class AnalysisTab extends ConsumerWidget {
 
   const AnalysisTab({
     super.key,
+    required this.profile,
     required this.measurements,
     required this.medications,
     required this.episodes,
@@ -132,6 +136,30 @@ class AnalysisTab extends ConsumerWidget {
               ),
             ),
         ],
+        if (matching.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              label: Text(l10n.reportShare),
+              onPressed: () => shareReport(
+                context,
+                ReportData(
+                  profile: profile,
+                  period: period,
+                  episodeName: switch (range) {
+                    EpisodeRange(:final episodeId) =>
+                      episodes.firstWhere((e) => e.id == episodeId).name,
+                    _ => null,
+                  },
+                  dayTime: dayTime,
+                  preferences: preferences,
+                  measurements: matching.reversed.toList(),
+                  medications: taken.reversed.toList(),
+                ),
+              ),
+            ),
+          ),
         if (dayTime != null && matching.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),

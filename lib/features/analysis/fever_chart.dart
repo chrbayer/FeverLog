@@ -39,14 +39,10 @@ class FeverChart extends StatelessWidget {
     final values = [for (final p in points) p.centi];
     final low = values.reduce((a, b) => a < b ? a : b);
     final high = values.reduce((a, b) => a > b ? a : b);
-    // Whole degrees, and always wide enough to show the fever line: a steady
-    // temperature should look steady.
-    final minY = y(low < 3600 ? low : 3600).floorToDouble();
-    final maxY = y(high > 4000 ? high : 4000).ceilToDouble();
+    final axis = temperatureAxis(values, unit);
     final maxX = _x(period.to);
-    final short = period.to.difference(period.from) <= const Duration(hours: 48);
     final axisFormat =
-        short ? DateFormat.Hm(l10n.localeName) : DateFormat.Md(l10n.localeName);
+        period.isShort ? DateFormat.Hm(l10n.localeName) : DateFormat.Md(l10n.localeName);
 
     return Semantics(
       label: l10n.chartLabel(points.length, l10n.temperatureText(low, unit),
@@ -55,12 +51,12 @@ class FeverChart extends StatelessWidget {
         child: LineChart(LineChartData(
           minX: 0,
           maxX: maxX,
-          minY: minY,
-          maxY: maxY,
+          minY: axis.min,
+          maxY: axis.max,
           borderData: FlBorderData(show: false),
           gridData: FlGridData(
             drawVerticalLine: false,
-            horizontalInterval: unit == TemperatureUnit.celsius ? 1 : 2,
+            horizontalInterval: axis.step,
             getDrawingHorizontalLine: (_) =>
                 FlLine(color: colors.outlineVariant, strokeWidth: 1),
           ),
@@ -71,7 +67,7 @@ class FeverChart extends StatelessWidget {
               sideTitles: SideTitles(
                 showTitles: true,
                 reservedSize: MediaQuery.textScalerOf(context).scale(32),
-                interval: unit == TemperatureUnit.celsius ? 1 : 2,
+                interval: axis.step,
                 maxIncluded: unit == TemperatureUnit.celsius,
                 getTitlesWidget: (value, _) =>
                     Text('${value.round()}°', style: labels),

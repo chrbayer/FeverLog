@@ -7,6 +7,9 @@ class Period {
 
   const Period(this.from, this.to);
 
+  /// Short enough for times of day on its axis rather than dates.
+  bool get isShort => to.difference(from) <= const Duration(hours: 48);
+
   bool contains(DateTime at) => !at.isBefore(from) && !at.isAfter(to);
 
   /// Whether the two share more than a boundary.
@@ -69,6 +72,19 @@ class DayTimeFilter {
     final around = _minutesPerDay - distance;
     return (distance < around ? distance : around) <= toleranceMinutes;
   }
+}
+
+/// Whole degrees around [centis], at least one value, and always wide enough
+/// to show the fever line: a steady temperature should look steady.
+({double min, double max, double step}) temperatureAxis(
+    List<int> centis, TemperatureUnit unit) {
+  final low = centis.reduce((a, b) => a < b ? a : b);
+  final high = centis.reduce((a, b) => a > b ? a : b);
+  return (
+    min: centiCelsiusTo(unit, low < 3600 ? low : 3600).floorToDouble(),
+    max: centiCelsiusTo(unit, high > 4000 ? high : 4000).ceilToDouble(),
+    step: unit == TemperatureUnit.celsius ? 1 : 2,
+  );
 }
 
 typedef FeverPoint = ({DateTime at, int centi});
