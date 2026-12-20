@@ -1,0 +1,80 @@
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
+import 'package:feverlog/app.dart';
+import 'package:feverlog/data/db/app_database.dart';
+import 'package:feverlog/features/home/home_screen.dart';
+import 'package:feverlog/providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  // 1.5 and not 2: the test font is about twice as wide as Roboto.
+  for (final (language, scale) in [('de', 1.0), ('en', 1.0), ('de', 1.5)]) {
+    testWidgets('first profile, measure, edit, delete, undo ($language, $scale)',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.localesTestValue = [Locale(language)];
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final db = AppDatabase(DatabaseConnection(NativeDatabase.memory(),
+          closeStreamsSynchronously: true));
+      addTearDown(db.close);
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const FeverLogApp(home: HomeScreen()),
+      ));
+      await tester.pumpAndSettle();
+
+      final de = language == 'de';
+      final save = find.text(de ? 'Speichern' : 'Save');
+      await tester.enterText(find.byType(TextFormField), 'Mia');
+      await tester.scrollUntilVisible(save, 200,
+          scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(find.text('Mia'), findsOneWidget);
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(await db.select(db.measurements).get(), isEmpty,
+          reason: 'an empty temperature must not be saved');
+      await tester.enterText(find.byType(TextFormField).first, '385');
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      final shown = de ? '38,5 °C' : '38.5 °C';
+      expect(find.text(shown), findsNWidgets(2));
+      final row = (await db.select(db.measurements).get()).single;
+      expect(row.centiCelsius, 3850);
+
+      await tester.ensureVisible(find.byIcon(Icons.thermostat));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.thermostat));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.delete_outline));
+      await tester.pumpAndSettle();
+      expect(await db.select(db.measurements).get(), isEmpty);
+      await tester.tap(find.text(de ? 'Rückgängig' : 'Undo'));
+      await tester.pumpAndSettle();
+      expect(await db.select(db.measurements).get(), [row]);
+
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+          find.byIcon(Icons.settings_backup_restore), 200,
+          scrollable: find.byType(Scrollable).first);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+    });
+  }
+}

@@ -1,0 +1,55 @@
+# FeverLog
+
+<img src="tool/icon.svg" width="96" alt="">
+
+Android-App zum Aufzeichnen und Verwalten von Fiebermessungen. Alle Daten
+bleiben auf dem Gerät, ohne Konto und ohne Cloud.
+
+## Stand
+
+Fertig:
+
+- mehrere Profile, eines davon als Standard
+- Messungen mit Temperatur, Zeitpunkt, Messort, Methode und Notiz
+- einstellbare Korrektur je Messort, als Schätzung neben dem Messwert
+- °C und °F, Deutsch und Englisch, helles und dunkles Design
+- Sicherung als Datei und Wiederherstellung (unverschlüsselt)
+
+Geplant:
+
+1. Episoden, Medikamente, Diagramm und Auswertung nach Zeiträumen
+2. Erinnerung an die nächste Messung
+3. PDF-Report und optional verschlüsselte Sicherung
+4. Veröffentlichung bei F-Droid
+
+Die Fieberstufen und Korrekturwerte sind Anhaltspunkte und ersetzen keine
+ärztliche Beurteilung.
+
+## Bauen
+
+Die benötigte Flutter-Version steht in `.flutter-version`.
+
+```bash
+flutter pub get
+flutter test
+./build_android.sh --debug   # „FeverLog Dev“, eigene App mit eigenen Daten
+./build_android.sh           # signiertes Release
+```
+
+### Release-Schlüssel
+
+Android aktualisiert eine App nur, wenn sie mit demselben Schlüssel signiert
+ist. Geht er verloren, bleibt nur Deinstallieren, und dabei gehen die
+Messwerte verloren. Schlüssel und Passwort deshalb außerhalb des Repositorys
+aufbewahren und sichern. Einmalig anlegen:
+
+```bash
+keytool -genkeypair -v -keystore ~/keys/feverlog.jks -alias feverlog \
+  -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Zum Bauen `FEVERLOG_KEYSTORE_PATH` und `FEVERLOG_KEYSTORE_PASS` setzen.
+
+## Lizenz
+
+GPL-3.0-or-later, siehe [LICENSE](LICENSE).

@@ -1,0 +1,40 @@
+import 'measurement_site.dart';
+import 'temperature.dart';
+
+/// Starting points in hundredths of a degree, relative to a rectal reading.
+/// There is no generally valid conversion; ear and forehead vary too much
+/// with device and handling to suggest anything but zero.
+const defaultCorrections = <MeasurementSite, int>{
+  MeasurementSite.rectal: 0,
+  MeasurementSite.oral: 30,
+  MeasurementSite.ear: 0,
+  MeasurementSite.forehead: 0,
+  MeasurementSite.armpit: 50,
+};
+
+class Preferences {
+  final int? defaultProfileId;
+  final TemperatureUnit unit;
+  final bool correctionEnabled;
+  final Map<MeasurementSite, int> corrections;
+  final DateTime? lastBackupAt;
+
+  const Preferences({
+    this.defaultProfileId,
+    this.unit = TemperatureUnit.celsius,
+    this.correctionEnabled = false,
+    this.corrections = defaultCorrections,
+    this.lastBackupAt,
+  });
+
+  /// The estimated core temperature, or null where no correction applies.
+  /// Never stored: the measured value stays what the thermometer said.
+  int? estimate(int centiCelsius, MeasurementSite site) {
+    final offset = corrections[site] ?? 0;
+    if (!correctionEnabled || offset == 0) return null;
+    return centiCelsius + offset;
+  }
+
+  FeverLevel level(int centiCelsius, MeasurementSite site) =>
+      FeverLevel.of(estimate(centiCelsius, site) ?? centiCelsius);
+}
