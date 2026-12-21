@@ -101,6 +101,41 @@ class AppLocalizationsDe extends AppLocalizations {
   String get note => 'Notiz';
 
   @override
+  String siteSummary(String site, String method) {
+    return 'Messort: $site, $method';
+  }
+
+  @override
+  String get symptoms => 'Symptome';
+
+  @override
+  String get symptomChills => 'Schüttelfrost';
+
+  @override
+  String get symptomSweating => 'Schwitzen';
+
+  @override
+  String get symptomHeadache => 'Kopfschmerzen';
+
+  @override
+  String get symptomBodyAches => 'Gliederschmerzen';
+
+  @override
+  String get symptomSoreThroat => 'Halsschmerzen';
+
+  @override
+  String get symptomCough => 'Husten';
+
+  @override
+  String get symptomNausea => 'Übelkeit';
+
+  @override
+  String get symptomFatigue => 'Müdigkeit';
+
+  @override
+  String get reportSymptomsNote => 'Symptome, Notiz';
+
+  @override
   String get measurementDeleted => 'Messung gelöscht';
 
   @override

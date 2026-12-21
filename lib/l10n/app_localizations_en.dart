@@ -101,6 +101,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get note => 'Note';
 
   @override
+  String siteSummary(String site, String method) {
+    return 'Site: $site, $method';
+  }
+
+  @override
+  String get symptoms => 'Symptoms';
+
+  @override
+  String get symptomChills => 'Chills';
+
+  @override
+  String get symptomSweating => 'Sweating';
+
+  @override
+  String get symptomHeadache => 'Headache';
+
+  @override
+  String get symptomBodyAches => 'Body aches';
+
+  @override
+  String get symptomSoreThroat => 'Sore throat';
+
+  @override
+  String get symptomCough => 'Cough';
+
+  @override
+  String get symptomNausea => 'Nausea';
+
+  @override
+  String get symptomFatigue => 'Fatigue';
+
+  @override
+  String get reportSymptomsNote => 'Symptoms, note';
+
+  @override
   String get measurementDeleted => 'Reading deleted';
 
   @override

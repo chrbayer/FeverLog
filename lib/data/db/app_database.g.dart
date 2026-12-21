@@ -445,6 +445,18 @@ class $MeasurementsTable extends Measurements
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _symptomsMeta = const VerificationMeta(
+    'symptoms',
+  );
+  @override
+  late final GeneratedColumn<String> symptoms = GeneratedColumn<String>(
+    'symptoms',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -454,6 +466,7 @@ class $MeasurementsTable extends Measurements
     site,
     method,
     note,
+    symptoms,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -506,6 +519,12 @@ class $MeasurementsTable extends Measurements
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('symptoms')) {
+      context.handle(
+        _symptomsMeta,
+        symptoms.isAcceptableOrUnknown(data['symptoms']!, _symptomsMeta),
+      );
+    }
     return context;
   }
 
@@ -547,6 +566,10 @@ class $MeasurementsTable extends Measurements
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       )!,
+      symptoms: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}symptoms'],
+      )!,
     );
   }
 
@@ -573,6 +596,10 @@ class Measurement extends DataClass implements Insertable<Measurement> {
   final MeasurementSite site;
   final MeasurementMethod method;
   final String note;
+
+  /// Since schema 3: [Symptom] names, see [Symptom.encode]. Last, where
+  /// adding a column puts it. Plain text, so rows compare by value.
+  final String symptoms;
   const Measurement({
     required this.id,
     required this.profileId,
@@ -581,6 +608,7 @@ class Measurement extends DataClass implements Insertable<Measurement> {
     required this.site,
     required this.method,
     required this.note,
+    required this.symptoms,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -600,6 +628,7 @@ class Measurement extends DataClass implements Insertable<Measurement> {
       );
     }
     map['note'] = Variable<String>(note);
+    map['symptoms'] = Variable<String>(symptoms);
     return map;
   }
 
@@ -612,6 +641,7 @@ class Measurement extends DataClass implements Insertable<Measurement> {
       site: Value(site),
       method: Value(method),
       note: Value(note),
+      symptoms: Value(symptoms),
     );
   }
 
@@ -632,6 +662,7 @@ class Measurement extends DataClass implements Insertable<Measurement> {
         serializer.fromJson<String>(json['method']),
       ),
       note: serializer.fromJson<String>(json['note']),
+      symptoms: serializer.fromJson<String>(json['symptoms']),
     );
   }
   @override
@@ -649,6 +680,7 @@ class Measurement extends DataClass implements Insertable<Measurement> {
         $MeasurementsTable.$convertermethod.toJson(method),
       ),
       'note': serializer.toJson<String>(note),
+      'symptoms': serializer.toJson<String>(symptoms),
     };
   }
 
@@ -660,6 +692,7 @@ class Measurement extends DataClass implements Insertable<Measurement> {
     MeasurementSite? site,
     MeasurementMethod? method,
     String? note,
+    String? symptoms,
   }) => Measurement(
     id: id ?? this.id,
     profileId: profileId ?? this.profileId,
@@ -668,6 +701,7 @@ class Measurement extends DataClass implements Insertable<Measurement> {
     site: site ?? this.site,
     method: method ?? this.method,
     note: note ?? this.note,
+    symptoms: symptoms ?? this.symptoms,
   );
   Measurement copyWithCompanion(MeasurementsCompanion data) {
     return Measurement(
@@ -682,6 +716,7 @@ class Measurement extends DataClass implements Insertable<Measurement> {
       site: data.site.present ? data.site.value : this.site,
       method: data.method.present ? data.method.value : this.method,
       note: data.note.present ? data.note.value : this.note,
+      symptoms: data.symptoms.present ? data.symptoms.value : this.symptoms,
     );
   }
 
@@ -694,7 +729,8 @@ class Measurement extends DataClass implements Insertable<Measurement> {
           ..write('centiCelsius: $centiCelsius, ')
           ..write('site: $site, ')
           ..write('method: $method, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('symptoms: $symptoms')
           ..write(')'))
         .toString();
   }
@@ -708,6 +744,7 @@ class Measurement extends DataClass implements Insertable<Measurement> {
     site,
     method,
     note,
+    symptoms,
   );
   @override
   bool operator ==(Object other) =>
@@ -719,7 +756,8 @@ class Measurement extends DataClass implements Insertable<Measurement> {
           other.centiCelsius == this.centiCelsius &&
           other.site == this.site &&
           other.method == this.method &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.symptoms == this.symptoms);
 }
 
 class MeasurementsCompanion extends UpdateCompanion<Measurement> {
@@ -730,6 +768,7 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
   final Value<MeasurementSite> site;
   final Value<MeasurementMethod> method;
   final Value<String> note;
+  final Value<String> symptoms;
   const MeasurementsCompanion({
     this.id = const Value.absent(),
     this.profileId = const Value.absent(),
@@ -738,6 +777,7 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
     this.site = const Value.absent(),
     this.method = const Value.absent(),
     this.note = const Value.absent(),
+    this.symptoms = const Value.absent(),
   });
   MeasurementsCompanion.insert({
     this.id = const Value.absent(),
@@ -747,6 +787,7 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
     required MeasurementSite site,
     required MeasurementMethod method,
     this.note = const Value.absent(),
+    this.symptoms = const Value.absent(),
   }) : profileId = Value(profileId),
        measuredAtMs = Value(measuredAtMs),
        centiCelsius = Value(centiCelsius),
@@ -760,6 +801,7 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
     Expression<String>? site,
     Expression<String>? method,
     Expression<String>? note,
+    Expression<String>? symptoms,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -769,6 +811,7 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
       if (site != null) 'site': site,
       if (method != null) 'method': method,
       if (note != null) 'note': note,
+      if (symptoms != null) 'symptoms': symptoms,
     });
   }
 
@@ -780,6 +823,7 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
     Value<MeasurementSite>? site,
     Value<MeasurementMethod>? method,
     Value<String>? note,
+    Value<String>? symptoms,
   }) {
     return MeasurementsCompanion(
       id: id ?? this.id,
@@ -789,6 +833,7 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
       site: site ?? this.site,
       method: method ?? this.method,
       note: note ?? this.note,
+      symptoms: symptoms ?? this.symptoms,
     );
   }
 
@@ -820,6 +865,9 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (symptoms.present) {
+      map['symptoms'] = Variable<String>(symptoms.value);
+    }
     return map;
   }
 
@@ -832,7 +880,8 @@ class MeasurementsCompanion extends UpdateCompanion<Measurement> {
           ..write('centiCelsius: $centiCelsius, ')
           ..write('site: $site, ')
           ..write('method: $method, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('symptoms: $symptoms')
           ..write(')'))
         .toString();
   }
@@ -2425,6 +2474,7 @@ typedef $$MeasurementsTableCreateCompanionBuilder =
       required MeasurementSite site,
       required MeasurementMethod method,
       Value<String> note,
+      Value<String> symptoms,
     });
 typedef $$MeasurementsTableUpdateCompanionBuilder =
     MeasurementsCompanion Function({
@@ -2435,6 +2485,7 @@ typedef $$MeasurementsTableUpdateCompanionBuilder =
       Value<MeasurementSite> site,
       Value<MeasurementMethod> method,
       Value<String> note,
+      Value<String> symptoms,
     });
 
 final class $$MeasurementsTableReferences
@@ -2497,6 +2548,11 @@ class $$MeasurementsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get symptoms => $composableBuilder(
+    column: $table.symptoms,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2563,6 +2619,11 @@ class $$MeasurementsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get symptoms => $composableBuilder(
+    column: $table.symptoms,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ProfilesTableOrderingComposer get profileId {
     final $$ProfilesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -2617,6 +2678,9 @@ class $$MeasurementsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get symptoms =>
+      $composableBuilder(column: $table.symptoms, builder: (column) => column);
 
   $$ProfilesTableAnnotationComposer get profileId {
     final $$ProfilesTableAnnotationComposer composer = $composerBuilder(
@@ -2677,6 +2741,7 @@ class $$MeasurementsTableTableManager
                 Value<MeasurementSite> site = const Value.absent(),
                 Value<MeasurementMethod> method = const Value.absent(),
                 Value<String> note = const Value.absent(),
+                Value<String> symptoms = const Value.absent(),
               }) => MeasurementsCompanion(
                 id: id,
                 profileId: profileId,
@@ -2685,6 +2750,7 @@ class $$MeasurementsTableTableManager
                 site: site,
                 method: method,
                 note: note,
+                symptoms: symptoms,
               ),
           createCompanionCallback:
               ({
@@ -2695,6 +2761,7 @@ class $$MeasurementsTableTableManager
                 required MeasurementSite site,
                 required MeasurementMethod method,
                 Value<String> note = const Value.absent(),
+                Value<String> symptoms = const Value.absent(),
               }) => MeasurementsCompanion.insert(
                 id: id,
                 profileId: profileId,
@@ -2703,6 +2770,7 @@ class $$MeasurementsTableTableManager
                 site: site,
                 method: method,
                 note: note,
+                symptoms: symptoms,
               ),
           withReferenceMapper: (p0) => p0
               .map(

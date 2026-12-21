@@ -269,6 +269,72 @@ abstract class AppLocalizations {
   /// **'Notiz'**
   String get note;
 
+  /// No description provided for @siteSummary.
+  ///
+  /// In de, this message translates to:
+  /// **'Messort: {site}, {method}'**
+  String siteSummary(String site, String method);
+
+  /// No description provided for @symptoms.
+  ///
+  /// In de, this message translates to:
+  /// **'Symptome'**
+  String get symptoms;
+
+  /// No description provided for @symptomChills.
+  ///
+  /// In de, this message translates to:
+  /// **'Schüttelfrost'**
+  String get symptomChills;
+
+  /// No description provided for @symptomSweating.
+  ///
+  /// In de, this message translates to:
+  /// **'Schwitzen'**
+  String get symptomSweating;
+
+  /// No description provided for @symptomHeadache.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopfschmerzen'**
+  String get symptomHeadache;
+
+  /// No description provided for @symptomBodyAches.
+  ///
+  /// In de, this message translates to:
+  /// **'Gliederschmerzen'**
+  String get symptomBodyAches;
+
+  /// No description provided for @symptomSoreThroat.
+  ///
+  /// In de, this message translates to:
+  /// **'Halsschmerzen'**
+  String get symptomSoreThroat;
+
+  /// No description provided for @symptomCough.
+  ///
+  /// In de, this message translates to:
+  /// **'Husten'**
+  String get symptomCough;
+
+  /// No description provided for @symptomNausea.
+  ///
+  /// In de, this message translates to:
+  /// **'Übelkeit'**
+  String get symptomNausea;
+
+  /// No description provided for @symptomFatigue.
+  ///
+  /// In de, this message translates to:
+  /// **'Müdigkeit'**
+  String get symptomFatigue;
+
+  /// No description provided for @reportSymptomsNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Symptome, Notiz'**
+  String get reportSymptomsNote;
+
   /// No description provided for @measurementDeleted.
   ///
   /// In de, this message translates to:

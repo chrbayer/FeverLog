@@ -10,6 +10,7 @@ import 'package:feverlog/data/repositories/settings_repository.dart';
 import 'package:feverlog/domain/measurement_site.dart';
 import 'package:feverlog/domain/medication_kind.dart';
 import 'package:feverlog/domain/reminder.dart';
+import 'package:feverlog/domain/symptom.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -27,6 +28,7 @@ void main() {
       site: MeasurementSite.ear,
       method: MeasurementMethod.infrared,
       note: const Value('nach dem Schlafen'),
+      symptoms: Value(Symptom.encode({Symptom.chills, Symptom.headache})),
     ));
     await EpisodeRepository(db).add(EpisodesCompanion.insert(
         profileId: id, name: 'Grippe', startedAtMs: 500));
@@ -66,7 +68,8 @@ void main() {
    "centiCelsius": 3790, "site": "oral", "method": "contact", "note": ""}],
  "settings": {"unit": "celsius"}}''';
     expect(await BackupRepository(db).import(json), 1);
-    expect((await db.select(db.measurements).get()).single.centiCelsius, 3790);
+    final row = (await db.select(db.measurements).get()).single;
+    expect((row.centiCelsius, row.symptoms), (3790, ''));
     expect(await db.select(db.episodes).get(), isEmpty);
     expect(await db.select(db.medications).get(), isEmpty);
   });

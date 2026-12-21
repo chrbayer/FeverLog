@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../domain/measurement_site.dart';
 import '../../domain/medication_kind.dart';
+import '../../domain/symptom.dart';
 
 part 'app_database.g.dart';
 
@@ -29,6 +30,10 @@ class Measurements extends Table {
   TextColumn get site => textEnum<MeasurementSite>()();
   TextColumn get method => textEnum<MeasurementMethod>()();
   TextColumn get note => text().withDefault(const Constant(''))();
+
+  /// Since schema 3: [Symptom] names, see [Symptom.encode]. Last, where
+  /// adding a column puts it. Plain text, so rows compare by value.
+  TextColumn get symptoms => text().withDefault(const Constant(''))();
 }
 
 /// An illness as a span of time. Measurements and medications belong to it by
@@ -69,7 +74,7 @@ class AppSettings extends Table {
 /// Real measurements live in this database. Any change to the tables needs a
 /// higher [schemaVersion], a step in `onUpgrade`, a new file in
 /// `test/data/schemas/` and a migration test; schema_test.dart insists.
-const currentSchemaVersion = 2;
+const currentSchemaVersion = 3;
 
 @DriftDatabase(
     tables: [Profiles, Measurements, Episodes, Medications, AppSettings])
@@ -92,6 +97,9 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(episodes);
             await m.createTable(medications);
             await m.createIndex(medicationsProfileTime);
+          }
+          if (from < 3) {
+            await m.addColumn(measurements, measurements.symptoms);
           }
           // Inside the transaction: tables and version change together or
           // not at all, so an interrupted update can simply run again.

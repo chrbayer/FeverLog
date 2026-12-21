@@ -49,6 +49,7 @@ void main() {
                 method: MeasurementMethod.infrared,
                 // No glyph for the emoji: must not stop the report.
                 note: i == 2 ? 'nach dem Schlafen – „schwitzt“ 🤒' : '',
+                symptoms: i % 3 == 0 ? 'chills,headache' : '',
               ),
           ],
           medications: [

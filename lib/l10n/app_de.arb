@@ -48,6 +48,23 @@
   "time": "Uhrzeit",
   "timeInFuture": "Der Zeitpunkt liegt in der Zukunft",
   "note": "Notiz",
+  "siteSummary": "Messort: {site}, {method}",
+  "@siteSummary": {
+    "placeholders": {
+      "site": {"type": "String"},
+      "method": {"type": "String"}
+    }
+  },
+  "symptoms": "Symptome",
+  "symptomChills": "Schüttelfrost",
+  "symptomSweating": "Schwitzen",
+  "symptomHeadache": "Kopfschmerzen",
+  "symptomBodyAches": "Gliederschmerzen",
+  "symptomSoreThroat": "Halsschmerzen",
+  "symptomCough": "Husten",
+  "symptomNausea": "Übelkeit",
+  "symptomFatigue": "Müdigkeit",
+  "reportSymptomsNote": "Symptome, Notiz",
   "measurementDeleted": "Messung gelöscht",
   "levelNone": "Kein Fieber",
   "levelElevated": "Erhöht",

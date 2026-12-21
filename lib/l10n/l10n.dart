@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/measurement_site.dart';
 import '../domain/medication_kind.dart';
+import '../domain/symptom.dart';
 import '../domain/temperature.dart';
 import 'app_localizations.dart';
 
@@ -32,6 +33,21 @@ extension Texts on AppLocalizations {
         MeasurementMethod.contact => methodContact,
         MeasurementMethod.infrared => methodInfrared,
       };
+
+  String symptomName(Symptom symptom) => switch (symptom) {
+        Symptom.chills => symptomChills,
+        Symptom.sweating => symptomSweating,
+        Symptom.headache => symptomHeadache,
+        Symptom.bodyAches => symptomBodyAches,
+        Symptom.soreThroat => symptomSoreThroat,
+        Symptom.cough => symptomCough,
+        Symptom.nausea => symptomNausea,
+        Symptom.fatigue => symptomFatigue,
+      };
+
+  /// The ticked symptoms of a stored row, in their fixed order.
+  String symptomList(String stored) =>
+      Symptom.decode(stored).map(symptomName).join(', ');
 
   String kindName(MedicationKind kind) => switch (kind) {
         MedicationKind.antipyretic => kindAntipyretic,

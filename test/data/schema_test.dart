@@ -58,6 +58,7 @@ void main() {
           (7, 3, 1000, 3850));
       expect((row.site, row.method, row.note),
           (MeasurementSite.ear, MeasurementMethod.infrared, 'nachts'));
+      expect(row.symptoms, '');
       expect((await db.select(db.appSettings).get()).single.settingValue, '3');
       expect(await schemaOf(db),
           File('test/data/schemas/v$currentSchemaVersion.sql')

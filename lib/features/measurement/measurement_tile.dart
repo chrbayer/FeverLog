@@ -36,6 +36,7 @@ class MeasurementTile extends StatelessWidget {
       subtitle: Text([
         '${l10n.siteName(row.site)}, ${l10n.methodName(row.method)}',
         if (showDate) l10n.dateText(at),
+        if (row.symptoms.isNotEmpty) l10n.symptomList(row.symptoms),
         if (row.note.isNotEmpty) row.note,
       ].join('\n')),
       trailing: Text(l10n.timeText(at)),

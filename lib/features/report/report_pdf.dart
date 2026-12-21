@@ -66,6 +66,7 @@ Future<Uint8List> buildReport(
       ),
   ];
   final stats = FeverStats.of(points)!;
+  final hasSymptoms = data.measurements.any((m) => m.symptoms.isNotEmpty);
   final hasEstimates = data.measurements
       .any((m) => preferences.estimate(m.centiCelsius, m.site) != null);
   final birthDate = DateTime.tryParse(data.profile.birthDate ?? '');
@@ -163,6 +164,7 @@ Future<Uint8List> buildReport(
         ],
       ),
       heading(l10n.statCount),
+      // Separate columns would squeeze the note on a portrait page.
       table(
         [
           l10n.date,
@@ -171,7 +173,7 @@ Future<Uint8List> buildReport(
           if (hasEstimates) l10n.reportEstimate,
           l10n.site,
           l10n.method,
-          l10n.note,
+          hasSymptoms ? l10n.reportSymptomsNote : l10n.note,
         ],
         [
           for (final m in data.measurements)
@@ -186,7 +188,10 @@ Future<Uint8List> buildReport(
                 },
               l10n.siteName(m.site),
               l10n.methodName(m.method),
-              _printable(m.note),
+              [
+                if (m.symptoms.isNotEmpty) l10n.symptomList(m.symptoms),
+                if (m.note.isNotEmpty) _printable(m.note),
+              ].join('; '),
             ],
         ],
         {

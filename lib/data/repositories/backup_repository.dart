@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../domain/measurement_site.dart';
+import '../../domain/symptom.dart';
 import '../../domain/medication_kind.dart';
 import '../db/app_database.dart';
 
@@ -64,6 +65,7 @@ class BackupRepository {
             'site': m.site.name,
             'method': m.method.name,
             'note': m.note,
+            'symptoms': [for (final s in Symptom.decode(m.symptoms)) s.name],
           },
       ],
       'episodes': [
@@ -126,6 +128,12 @@ class BackupRepository {
             site: MeasurementSite.values.byName(m['site'] as String),
             method: MeasurementMethod.values.byName(m['method'] as String),
             note: Value(m['note'] as String? ?? ''),
+            // Missing in backups before schema 3.
+            symptoms: Value(
+              Symptom.encode(
+                Symptom.fromNames(m['symptoms'] as List? ?? const []),
+              ),
+            ),
           ),
       ];
       // Both missing in backups from schema 1.

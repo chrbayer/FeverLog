@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
 import '../../domain/measurement_site.dart';
+import '../../domain/symptom.dart';
 import '../../domain/temperature.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
@@ -45,6 +46,9 @@ class _MeasurementEditorScreenState
       (widget.measurement ?? widget.previous)?.site ?? MeasurementSite.ear;
   late MeasurementMethod _method =
       (widget.measurement ?? widget.previous)?.method ?? _site.usualMethod;
+  late final Set<Symptom> _symptoms = Symptom.decode(
+    widget.measurement?.symptoms ?? '',
+  );
   late DateTime _at = widget.measurement == null
       ? DateTime.now()
       : DateTime.fromMillisecondsSinceEpoch(widget.measurement!.measuredAtMs);
@@ -96,6 +100,7 @@ class _MeasurementEditorScreenState
           site: _site,
           method: _method,
           note: _note.text.trim(),
+          symptoms: Symptom.encode(_symptoms),
         ),
       );
     } else {
@@ -109,6 +114,7 @@ class _MeasurementEditorScreenState
           site: _site,
           method: _method,
           note: Value(_note.text.trim()),
+          symptoms: Value(Symptom.encode(_symptoms)),
         ),
       );
       if (mounted) {
@@ -202,32 +208,73 @@ class _MeasurementEditorScreenState
                 onChanged: _setTime,
                 errorText: _inFuture ? l10n.timeInFuture : null,
               ),
-              const SizedBox(height: 16),
-              Text(l10n.site, style: theme.textTheme.labelLarge),
-              Wrap(
-                spacing: 8,
+              const SizedBox(height: 8),
+              // Usually the same as last time, so it stays folded away.
+              ExpansionTile(
+                initiallyExpanded:
+                    widget.measurement == null && widget.previous == null,
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: 8),
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                shape: const Border(),
+                collapsedShape: const Border(),
+                leading: const Icon(Icons.place_outlined),
+                title: Text(
+                  l10n.siteSummary(
+                    l10n.siteName(_site),
+                    l10n.methodName(_method),
+                  ),
+                ),
                 children: [
-                  for (final site in MeasurementSite.values)
-                    ChoiceChip(
-                      label: Text(l10n.siteName(site)),
-                      selected: site == _site,
-                      onSelected: (_) => setState(() {
-                        _site = site;
-                        _method = site.usualMethod;
-                      }),
-                    ),
+                  Text(l10n.site, style: theme.textTheme.labelLarge),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final site in MeasurementSite.values)
+                        ChoiceChip(
+                          label: Text(l10n.siteName(site)),
+                          selected: site == _site,
+                          onSelected: (_) => setState(() {
+                            _site = site;
+                            _method = site.usualMethod;
+                          }),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(l10n.method, style: theme.textTheme.labelLarge),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final method in MeasurementMethod.values)
+                        ChoiceChip(
+                          label: Text(l10n.methodName(method)),
+                          selected: method == _method,
+                          onSelected: (_) =>
+                              setState(() => _method = method),
+                        ),
+                    ],
+                  ),
                 ],
               ),
-              const SizedBox(height: 16),
-              Text(l10n.method, style: theme.textTheme.labelLarge),
+              Text(l10n.symptoms, style: theme.textTheme.labelLarge),
+              const SizedBox(height: 4),
               Wrap(
-                spacing: 8,
+                spacing: 6,
+                runSpacing: 6,
                 children: [
-                  for (final method in MeasurementMethod.values)
-                    ChoiceChip(
-                      label: Text(l10n.methodName(method)),
-                      selected: method == _method,
-                      onSelected: (_) => setState(() => _method = method),
+                  for (final symptom in Symptom.values)
+                    FilterChip(
+                      label: Text(l10n.symptomName(symptom)),
+                      // A check mark would widen the chip and reflow the rest.
+                      showCheckmark: false,
+                      visualDensity: VisualDensity.compact,
+                      selected: _symptoms.contains(symptom),
+                      onSelected: (on) => setState(
+                        () => on
+                            ? _symptoms.add(symptom)
+                            : _symptoms.remove(symptom),
+                      ),
                     ),
                 ],
               ),

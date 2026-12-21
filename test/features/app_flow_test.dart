@@ -50,17 +50,31 @@ void main() {
       expect(await db.select(db.measurements).get(), isEmpty,
           reason: 'an empty temperature must not be saved');
       await tester.enterText(find.byType(TextFormField).first, '385');
+      final chills = find.text(de ? 'Schüttelfrost' : 'Chills');
+      await tester.scrollUntilVisible(chills, 200,
+          scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(chills);
+      await tester.pumpAndSettle();
+      await tester.tap(chills);
       await tester.tap(save);
       await tester.pumpAndSettle();
       final shown = de ? '38,5 °C' : '38.5 °C';
       expect(find.text(shown), findsNWidgets(2));
       final row = (await db.select(db.measurements).get()).single;
-      expect(row.centiCelsius, 3850);
+      expect((row.centiCelsius, row.symptoms), (3850, 'chills'));
+      expect(find.textContaining(de ? 'Schüttelfrost' : 'Chills'),
+          findsOneWidget);
 
       await tester.ensureVisible(find.byIcon(Icons.thermostat));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.thermostat));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(chills, 200,
+          scrollable: find.byType(Scrollable).first);
+      expect(
+          tester.widget<FilterChip>(find.widgetWithText(FilterChip,
+                  de ? 'Schüttelfrost' : 'Chills')).selected,
+          isTrue);
       await tester.tap(find.byIcon(Icons.delete_outline));
       await tester.pumpAndSettle();
       expect(await db.select(db.measurements).get(), isEmpty);
