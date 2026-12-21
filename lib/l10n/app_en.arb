@@ -138,7 +138,7 @@
   "reminderAddTime": "Add time",
   "reminderNext": "Next reminder: {date}",
   "reminderNextNone": "No reminder is planned at the moment",
-  "reminderInexact": "Android may delay reminders by a few minutes to save battery.",
+  "reminderInexact": "Android may delay reminders by a few minutes to save battery. They come on time if you allow FeverLog “Alarms & reminders”.",
   "reminderNotAllowed": "Notifications are not allowed for FeverLog.",
   "reminderAllow": "Allow",
   "xiaomiTitle": "Important on Xiaomi devices",
@@ -166,5 +166,6 @@
   "passwordMismatch": "The passwords differ",
   "passwordShow": "Show password",
   "passwordHide": "Hide password",
-  "open": "Open"
+  "open": "Open",
+  "reminderExact": "Remind on time"
 }

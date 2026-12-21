@@ -62,5 +62,8 @@ flutter test
 - `domain/reminder.dart` plant, `platform/reminder_scheduler.dart` setzt nach
   jeder Datenänderung alles neu. Die Bibliothek ignoriert bei Wiederholungen
   einen späteren Beginn, deshalb gibt es `alarmsFor`.
+- Pünktlich nur mit „Wecker und Erinnerungen“ (`SCHEDULE_EXACT_ALARM`), das
+  die Nutzerin oder der Nutzer erlauben muss; ohne sie ungefähr. Nicht
+  `USE_EXACT_ALARM`, das ist für Wecker-Apps gedacht.
 - Nach einem erzwungenen Beenden löscht Android alle Termine bis zum nächsten
   Start. Xiaomi tut das schon beim Wegwischen, wenn der Autostart fehlt.

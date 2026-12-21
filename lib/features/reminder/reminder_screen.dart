@@ -21,6 +21,7 @@ class ReminderScreen extends ConsumerStatefulWidget {
 class _ReminderScreenState extends ConsumerState<ReminderScreen> {
   /// Null until known.
   bool? _allowed;
+  bool _exact = true;
   bool _xiaomi = false;
 
   @override
@@ -33,10 +34,12 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
     final scheduler = ref.read(reminderSchedulerProvider);
     if (scheduler == null) return;
     final allowed = await scheduler.isAllowed();
+    final exact = await scheduler.isExact();
     final xiaomi = await scheduler.isXiaomi();
     if (!mounted) return;
     setState(() {
       _allowed = allowed;
+      _exact = exact;
       _xiaomi = xiaomi;
     });
   }
@@ -45,6 +48,11 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
     final allowed =
         await ref.read(reminderSchedulerProvider)?.requestPermission();
     if (mounted) setState(() => _allowed = allowed);
+  }
+
+  Future<void> _requestExact() async {
+    final exact = await ref.read(reminderSchedulerProvider)?.requestExact();
+    if (mounted) setState(() => _exact = exact ?? false);
   }
 
   void _save(ReminderConfig config) => ref
@@ -126,9 +134,14 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                             ? l10n.reminderNextNone
                             : l10n.reminderNext(l10n.dateTimeText(next.at)),
                         style: theme.textTheme.titleSmall),
-                    const SizedBox(height: 4),
-                    Text(l10n.reminderInexact,
-                        style: theme.textTheme.bodySmall),
+                    if (!_exact) ...[
+                      const SizedBox(height: 4),
+                      Text(l10n.reminderInexact,
+                          style: theme.textTheme.bodySmall),
+                      TextButton(
+                          onPressed: _requestExact,
+                          child: Text(l10n.reminderExact)),
+                    ],
                     if (_allowed == false) ...[
                       const SizedBox(height: 16),
                       Text(l10n.reminderNotAllowed,

@@ -508,7 +508,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reminderInexact =>
-      'Android kann Erinnerungen einige Minuten verzögern, um Akku zu sparen.';
+      'Android kann Erinnerungen einige Minuten verzögern, um Akku zu sparen. Pünktlich kommen sie, wenn du FeverLog „Wecker und Erinnerungen“ erlaubst.';
 
   @override
   String get reminderNotAllowed =>
@@ -607,4 +607,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get open => 'Öffnen';
+
+  @override
+  String get reminderExact => 'Pünktlich erinnern';
 }

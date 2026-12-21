@@ -926,7 +926,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderInexact.
   ///
   /// In de, this message translates to:
-  /// **'Android kann Erinnerungen einige Minuten verzögern, um Akku zu sparen.'**
+  /// **'Android kann Erinnerungen einige Minuten verzögern, um Akku zu sparen. Pünktlich kommen sie, wenn du FeverLog „Wecker und Erinnerungen“ erlaubst.'**
   String get reminderInexact;
 
   /// No description provided for @reminderNotAllowed.
@@ -1096,6 +1096,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Öffnen'**
   String get open;
+
+  /// No description provided for @reminderExact.
+  ///
+  /// In de, this message translates to:
+  /// **'Pünktlich erinnern'**
+  String get reminderExact;
 }
 
 class _AppLocalizationsDelegate

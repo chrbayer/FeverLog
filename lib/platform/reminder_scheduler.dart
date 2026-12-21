@@ -61,6 +61,17 @@ class ReminderScheduler {
   Future<bool> requestPermission() async =>
       await _android?.requestNotificationsPermission() ?? false;
 
+  /// Whether reminders come on the minute rather than when Android sees fit.
+  Future<bool> isExact() async =>
+      await _android?.canScheduleExactNotifications() ?? false;
+
+  /// Opens the system switch for alarms and reminders; true if allowed then.
+  Future<bool> requestExact() async {
+    await _android?.requestExactAlarmsPermission();
+    await sync();
+    return isExact();
+  }
+
   /// Xiaomi drops an app's alarms when it is swiped away, unless the user
   /// allows autostart and lifts the battery limits.
   Future<bool> isXiaomi() async =>
@@ -127,6 +138,11 @@ class ReminderScheduler {
       ),
     );
 
+    // The permission can be taken back at any time; then a reminder comes a
+    // few minutes late rather than not at all.
+    final mode = await isExact()
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
     await _plugin.cancelAll();
     final now = DateTime.now();
     var id = 0;
@@ -142,9 +158,7 @@ class ReminderScheduler {
           payload: '${profile.id}',
           scheduledDate: tz.TZDateTime.from(alarm.at, location),
           notificationDetails: details,
-          // Minutes do not matter here, and exact alarms need a special
-          // permission.
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          androidScheduleMode: mode,
           matchDateTimeComponents: switch (alarm.repeat) {
             AlarmRepeat.once => null,
             AlarmRepeat.daily => DateTimeComponents.time,

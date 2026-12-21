@@ -506,7 +506,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderInexact =>
-      'Android may delay reminders by a few minutes to save battery.';
+      'Android may delay reminders by a few minutes to save battery. They come on time if you allow FeverLog “Alarms & reminders”.';
 
   @override
   String get reminderNotAllowed =>
@@ -605,4 +605,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get open => 'Open';
+
+  @override
+  String get reminderExact => 'Remind on time';
 }

@@ -334,7 +334,7 @@
     }
   },
   "reminderNextNone": "Zurzeit ist keine Erinnerung geplant",
-  "reminderInexact": "Android kann Erinnerungen einige Minuten verzögern, um Akku zu sparen.",
+  "reminderInexact": "Android kann Erinnerungen einige Minuten verzögern, um Akku zu sparen. Pünktlich kommen sie, wenn du FeverLog „Wecker und Erinnerungen“ erlaubst.",
   "reminderNotAllowed": "Benachrichtigungen sind für FeverLog nicht erlaubt.",
   "reminderAllow": "Erlauben",
   "xiaomiTitle": "Wichtig auf Xiaomi-Geräten",
@@ -397,5 +397,6 @@
   "passwordMismatch": "Die Passwörter sind verschieden",
   "passwordShow": "Passwort zeigen",
   "passwordHide": "Passwort verbergen",
-  "open": "Öffnen"
+  "open": "Öffnen",
+  "reminderExact": "Pünktlich erinnern"
 }
