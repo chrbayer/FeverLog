@@ -11,6 +11,7 @@ import '../../providers.dart';
 import '../common/date_time_buttons.dart';
 import '../common/save_bar.dart';
 import '../common/undo_snack_bar.dart';
+import '../reminder/skip_reminder.dart';
 import '../profiles/profile_header.dart';
 
 /// Records a measurement for [profile], or edits [measurement]. [previous]
@@ -40,8 +41,8 @@ class _MeasurementEditorScreenState
   final _temperature = TextEditingController();
   late final String _initialTemperature;
   late final _note = TextEditingController(text: widget.measurement?.note);
-  late MeasurementSite _site = (widget.measurement ?? widget.previous)?.site ??
-      MeasurementSite.ear;
+  late MeasurementSite _site =
+      (widget.measurement ?? widget.previous)?.site ?? MeasurementSite.ear;
   late MeasurementMethod _method =
       (widget.measurement ?? widget.previous)?.method ?? _site.usualMethod;
   late DateTime _at = widget.measurement == null
@@ -71,9 +72,9 @@ class _MeasurementEditorScreenState
   }
 
   void _setTime(DateTime at) => setState(() {
-        _at = at;
-        _inFuture = at.isAfter(DateTime.now());
-      });
+    _at = at;
+    _inFuture = at.isAfter(DateTime.now());
+  });
 
   Future<void> _save() async {
     if (_busy) return;
@@ -85,25 +86,42 @@ class _MeasurementEditorScreenState
     final centi = parseTemperature(_temperature.text, widget.unit)!;
 
     if (widget.measurement case final measurement?) {
-      await repository.update(measurement.copyWith(
-        measuredAtMs: _at.millisecondsSinceEpoch,
-        // Untouched text must not round a value entered in the other unit.
-        centiCelsius: _temperature.text == _initialTemperature
-            ? measurement.centiCelsius
-            : centi,
-        site: _site,
-        method: _method,
-        note: _note.text.trim(),
-      ));
+      await repository.update(
+        measurement.copyWith(
+          measuredAtMs: _at.millisecondsSinceEpoch,
+          // Untouched text must not round a value entered in the other unit.
+          centiCelsius: _temperature.text == _initialTemperature
+              ? measurement.centiCelsius
+              : centi,
+          site: _site,
+          method: _method,
+          note: _note.text.trim(),
+        ),
+      );
     } else {
-      await repository.add(MeasurementsCompanion.insert(
-        profileId: widget.profile.id,
-        measuredAtMs: _at.millisecondsSinceEpoch,
-        centiCelsius: centi,
-        site: _site,
-        method: _method,
-        note: Value(_note.text.trim()),
-      ));
+      // Not through a provider: one nobody watches would never answer.
+      final previous = await repository.latestFor(widget.profile.id);
+      await repository.add(
+        MeasurementsCompanion.insert(
+          profileId: widget.profile.id,
+          measuredAtMs: _at.millisecondsSinceEpoch,
+          centiCelsius: centi,
+          site: _site,
+          method: _method,
+          note: Value(_note.text.trim()),
+        ),
+      );
+      if (mounted) {
+        await offerToKeepReminder(
+          context,
+          ref,
+          profileId: widget.profile.id,
+          reading: _at,
+          previous: previous == null
+              ? null
+              : DateTime.fromMillisecondsSinceEpoch(previous.measuredAtMs),
+        );
+      }
     }
     navigator.pop();
   }
@@ -116,10 +134,12 @@ class _MeasurementEditorScreenState
     final measurement = widget.measurement!;
     await repository.delete(measurement.id);
     navigator.pop();
-    showUndoSnackBar(messenger,
-        message: l10n.measurementDeleted,
-        undoLabel: l10n.undo,
-        onUndo: () => repository.restore(measurement));
+    showUndoSnackBar(
+      messenger,
+      message: l10n.measurementDeleted,
+      undoLabel: l10n.undo,
+      onUndo: () => repository.restore(measurement),
+    );
   }
 
   @override
@@ -129,9 +149,11 @@ class _MeasurementEditorScreenState
     final unit = widget.unit;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.measurement == null
-            ? l10n.newMeasurement
-            : l10n.editMeasurement),
+        title: Text(
+          widget.measurement == null
+              ? l10n.newMeasurement
+              : l10n.editMeasurement,
+        ),
         actions: [
           if (widget.measurement != null)
             IconButton(
@@ -153,8 +175,9 @@ class _MeasurementEditorScreenState
                 autofocus: widget.measurement == null,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.displayMedium,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
                   LengthLimitingTextInputFormatter(6),
@@ -167,10 +190,11 @@ class _MeasurementEditorScreenState
                 ),
                 validator: (value) =>
                     parseTemperature(value ?? '', unit) == null
-                        ? l10n.temperatureInvalid(
-                            l10n.temperatureNumber(minCentiCelsius, unit),
-                            l10n.temperatureText(maxCentiCelsius, unit))
-                        : null,
+                    ? l10n.temperatureInvalid(
+                        l10n.temperatureNumber(minCentiCelsius, unit),
+                        l10n.temperatureText(maxCentiCelsius, unit),
+                      )
+                    : null,
               ),
               const SizedBox(height: 16),
               DateTimeButtons(

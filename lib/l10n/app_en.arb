@@ -127,7 +127,7 @@
   "reminderInterval": "Some hours after the last reading",
   "reminderIntervalHint": "Once per reading",
   "reminderFixed": "At fixed times",
-  "reminderFixedHint": "Every day, unless a reading was taken in the hour before",
+  "reminderFixedHint": "Every day at the chosen times",
   "reminderHours": "{hours, plural, =1{After 1 hour} other{After {hours} hours}}",
   "reminderShorter": "Shorter",
   "reminderLonger": "Longer",
@@ -167,5 +167,16 @@
   "passwordShow": "Show password",
   "passwordHide": "Hide password",
   "open": "Open",
-  "reminderExact": "Remind on time"
+  "reminderExact": "Remind on time",
+  "reminderSkipHours": "{hours, plural, =0{Never skip} =1{Skip after a reading in the hour before} other{Skip after a reading in the {hours} hours before}}",
+  "reminderSkipHoursHint": "A reading shortly before the time replaces the reminder",
+  "reminderSkipAsk": "Ask after a reading",
+  "reminderSkipAskOn": "You decide each time",
+  "reminderSkipAskOff": "The reminder is skipped; a message offers “Remind anyway”",
+  "reminderSkipTitle": "Skip the reminder?",
+  "reminderSkipBody": "After this reading the reminder at {when} is no longer needed.",
+  "reminderSkipDontAsk": "Don’t ask again",
+  "reminderSkip": "Skip",
+  "reminderKeep": "Remind anyway",
+  "reminderSkipped": "Reminder at {when} skipped"
 }

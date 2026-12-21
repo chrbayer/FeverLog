@@ -3,8 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final now = DateTime(2026, 12, 20, 12);
-  List<DateTime> plan(ReminderConfig config, [DateTime? last]) =>
-      [for (final r in config.plan(lastMeasurement: last, now: now)) r.at];
+  List<DateTime> plan(ReminderConfig config, [DateTime? last]) => [
+    for (final r in config.plan(lastMeasurement: last, now: now)) r.at,
+  ];
 
   test('off by default', () {
     expect(plan(const ReminderConfig(), now), isEmpty);
@@ -15,8 +16,9 @@ void main() {
 
     test('counts from the last reading and does not nag about old ones', () {
       expect(plan(config), isEmpty);
-      expect(plan(config, DateTime(2026, 12, 20, 11)),
-          [DateTime(2026, 12, 20, 15)]);
+      expect(plan(config, DateTime(2026, 12, 20, 11)), [
+        DateTime(2026, 12, 20, 15),
+      ]);
       expect(plan(config, DateTime(2026, 12, 20, 8)), isEmpty);
     });
 
@@ -25,13 +27,20 @@ void main() {
       DateTime at(DateTime last) => plan(quiet, last).single;
       expect(at(DateTime(2026, 12, 20, 11)), DateTime(2026, 12, 21, 7));
       expect(at(DateTime(2026, 12, 20, 14)), DateTime(2026, 12, 21, 7));
-      expect(at(DateTime(2026, 12, 20, 10, 59)),
-          DateTime(2026, 12, 20, 21, 59));
+      expect(
+        at(DateTime(2026, 12, 20, 10, 59)),
+        DateTime(2026, 12, 20, 21, 59),
+      );
       expect(at(DateTime(2026, 12, 20, 20)), DateTime(2026, 12, 21, 7));
       final noon = config.copyWith(
-          quiet: true, quietFrom: 13 * 60, quietTo: 15 * 60, intervalHours: 2);
-      expect(plan(noon, DateTime(2026, 12, 20, 11, 30)),
-          [DateTime(2026, 12, 20, 15)]);
+        quiet: true,
+        quietFrom: 13 * 60,
+        quietTo: 15 * 60,
+        intervalHours: 2,
+      );
+      expect(plan(noon, DateTime(2026, 12, 20, 11, 30)), [
+        DateTime(2026, 12, 20, 15),
+      ]);
     });
   });
 
@@ -39,38 +48,108 @@ void main() {
     const config = ReminderConfig(mode: ReminderMode.fixedTimes);
 
     test('every one at its next turn, with or without readings', () {
-      expect(plan(config),
-          [DateTime(2026, 12, 20, 22), DateTime(2026, 12, 21, 8)]);
+      expect(plan(config), [
+        DateTime(2026, 12, 20, 22),
+        DateTime(2026, 12, 21, 8),
+      ]);
     });
 
     test('a reading shortly before makes it wait for the next day', () {
       final soon = config.copyWith(times: [12 * 60 + 30]);
-      expect(plan(soon, DateTime(2026, 12, 20, 11, 40)),
-          [DateTime(2026, 12, 21, 12, 30)]);
-      expect(plan(soon, DateTime(2026, 12, 20, 11, 20)),
-          [DateTime(2026, 12, 20, 12, 30)]);
+      expect(plan(soon, DateTime(2026, 12, 20, 11, 40)), [
+        DateTime(2026, 12, 21, 12, 30),
+      ]);
+      expect(plan(soon, DateTime(2026, 12, 20, 11, 20)), [
+        DateTime(2026, 12, 20, 12, 30),
+      ]);
     });
 
     test('skipping today still covers every following day', () {
       final soon = config.copyWith(times: [12 * 60 + 30]);
-      List<Alarm> alarms(DateTime? last) => alarmsFor(
-          soon.plan(lastMeasurement: last, now: now).single, now);
-      expect(alarms(null),
-          [(at: DateTime(2026, 12, 20, 12, 30), repeat: AlarmRepeat.daily)]);
+      List<Alarm> alarms(DateTime? last) =>
+          alarmsFor(soon.plan(lastMeasurement: last, now: now).single, now);
+      expect(alarms(null), [
+        (at: DateTime(2026, 12, 20, 12, 30), repeat: AlarmRepeat.daily),
+      ]);
       final skipping = alarms(now);
-      expect([for (final a in skipping) a.at],
-          [for (var d = 21; d <= 27; d++) DateTime(2026, 12, d, 12, 30)]);
+      expect(
+        [for (final a in skipping) a.at],
+        [for (var d = 21; d <= 27; d++) DateTime(2026, 12, d, 12, 30)],
+      );
       // A weekly alarm on today's weekday would go off today.
-      expect(skipping.where((a) => a.repeat == AlarmRepeat.weekly),
-          everyElement(predicate<Alarm>((a) => a.at.weekday != now.weekday)));
+      expect(
+        skipping.where((a) => a.repeat == AlarmRepeat.weekly),
+        everyElement(predicate<Alarm>((a) => a.at.weekday != now.weekday)),
+      );
       expect(skipping.last.repeat, AlarmRepeat.once);
     });
 
     test('a time already past today simply repeats daily', () {
       final early = config.copyWith(times: [8 * 60]);
       expect(
-          alarmsFor(early.plan(lastMeasurement: now, now: now).single, now),
-          [(at: DateTime(2026, 12, 21, 8), repeat: AlarmRepeat.daily)]);
+        alarmsFor(early.plan(lastMeasurement: now, now: now).single, now),
+        [(at: DateTime(2026, 12, 21, 8), repeat: AlarmRepeat.daily)],
+      );
+    });
+
+    test('how long before a reading counts can be set, or never', () {
+      final soon = config.copyWith(times: [12 * 60 + 30]);
+      final reading = DateTime(2026, 12, 20, 10);
+      expect(plan(soon, reading), [DateTime(2026, 12, 20, 12, 30)]);
+      expect(plan(soon.copyWith(skipHours: 3), reading), [
+        DateTime(2026, 12, 21, 12, 30),
+      ]);
+      expect(plan(soon.copyWith(skipHours: 0), now), [
+        DateTime(2026, 12, 20, 12, 30),
+      ]);
+    });
+
+    test('a kept time comes despite the reading, only that one', () {
+      final soon = config.copyWith(times: [12 * 60 + 30]);
+      final kept = soon.copyWith(
+        keepAtMs: () => DateTime(2026, 12, 20, 12, 30).millisecondsSinceEpoch,
+      );
+      expect(plan(kept, now), [DateTime(2026, 12, 20, 12, 30)]);
+      expect(plan(kept, now), plan(soon));
+      expect(
+        plan(kept, DateTime(2026, 12, 21, 12)).first,
+        DateTime(2026, 12, 20, 12, 30),
+      );
+    });
+
+    test('says which reminder a new reading skips, once', () {
+      final soon = config.copyWith(times: [12 * 60 + 30, 22 * 60]);
+      DateTime? skipped(DateTime reading, [DateTime? previous]) =>
+          soon.skippedBy(reading, previous: previous, now: now);
+      expect(skipped(now), DateTime(2026, 12, 20, 12, 30));
+      expect(skipped(now, DateTime(2026, 12, 20, 11, 50)), isNull);
+      expect(skipped(DateTime(2026, 12, 20, 9)), isNull);
+      expect(
+        soon.copyWith(skipHours: 0).skippedBy(now, previous: null, now: now),
+        isNull,
+      );
+      expect(
+        const ReminderConfig(mode: ReminderMode.interval)
+            .skippedBy(now, previous: null, now: now),
+        isNull,
+      );
+    });
+
+    test('settings from before 0.5.0 keep their old behaviour', () {
+      final json = config.toJson()
+        ..remove('skipHours')
+        ..remove('askSkip')
+        ..remove('keepAtMs');
+      final read = ReminderConfig.fromJson(json);
+      expect(read.mode, ReminderMode.fixedTimes);
+      expect((read.skipHours, read.askSkip, read.keepAtMs), (1, true, null));
+      final kept = config.copyWith(
+        skipHours: 4,
+        askSkip: false,
+        keepAtMs: () => 5,
+      );
+      final back = ReminderConfig.fromJson(kept.toJson());
+      expect((back.skipHours, back.askSkip, back.keepAtMs), (4, false, 5));
     });
 
     test('without any time there is nothing to plan', () {
@@ -80,10 +159,18 @@ void main() {
 
   test('survives storage, and damaged storage means off', () {
     const config = ReminderConfig(
-        mode: ReminderMode.fixedTimes, times: [60, 900], quiet: true);
+      mode: ReminderMode.fixedTimes,
+      times: [60, 900],
+      quiet: true,
+    );
     final json = config.toJson();
     expect(ReminderConfig.fromJson({...json}).toJson(), json);
-    for (final bad in [null, 3, <String, dynamic>{}, {...json, 'mode': 'x'}]) {
+    for (final bad in [
+      null,
+      3,
+      <String, dynamic>{},
+      {...json, 'mode': 'x'},
+    ]) {
       expect(ReminderConfig.fromJson(bad).mode, ReminderMode.off);
     }
   });

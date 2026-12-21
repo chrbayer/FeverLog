@@ -457,8 +457,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderFixed => 'At fixed times';
 
   @override
-  String get reminderFixedHint =>
-      'Every day, unless a reading was taken in the hour before';
+  String get reminderFixedHint => 'Every day at the chosen times';
 
   @override
   String reminderHours(int hours) {
@@ -608,4 +607,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderExact => 'Remind on time';
+
+  @override
+  String reminderSkipHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Skip after a reading in the $hours hours before',
+      one: 'Skip after a reading in the hour before',
+      zero: 'Never skip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderSkipHoursHint =>
+      'A reading shortly before the time replaces the reminder';
+
+  @override
+  String get reminderSkipAsk => 'Ask after a reading';
+
+  @override
+  String get reminderSkipAskOn => 'You decide each time';
+
+  @override
+  String get reminderSkipAskOff =>
+      'The reminder is skipped; a message offers “Remind anyway”';
+
+  @override
+  String get reminderSkipTitle => 'Skip the reminder?';
+
+  @override
+  String reminderSkipBody(String when) {
+    return 'After this reading the reminder at $when is no longer needed.';
+  }
+
+  @override
+  String get reminderSkipDontAsk => 'Don’t ask again';
+
+  @override
+  String get reminderSkip => 'Skip';
+
+  @override
+  String get reminderKeep => 'Remind anyway';
+
+  @override
+  String reminderSkipped(String when) {
+    return 'Reminder at $when skipped';
+  }
 }

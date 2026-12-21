@@ -12,6 +12,16 @@ class ReminderConfig {
   final int quietFrom;
   final int quietTo;
 
+  /// Only for [ReminderMode.fixedTimes]: a reading this many hours before a
+  /// time makes it unnecessary; 0 never skips.
+  final int skipHours;
+
+  /// Whether saving a reading asks before a reminder is skipped.
+  final bool askSkip;
+
+  /// A time the user wants to be reminded at despite a reading before.
+  final int? keepAtMs;
+
   const ReminderConfig({
     this.mode = ReminderMode.off,
     this.intervalHours = 4,
@@ -19,13 +29,15 @@ class ReminderConfig {
     this.quiet = false,
     this.quietFrom = 22 * 60,
     this.quietTo = 7 * 60,
+    this.skipHours = 1,
+    this.askSkip = true,
+    this.keepAtMs,
   });
 
   static const maxIntervalHours = 24;
   static const maxTimes = 12;
 
-  /// A reading this shortly before a fixed time makes it unnecessary.
-  static const alreadyMeasured = Duration(hours: 1);
+  static const maxSkipHours = 6;
 
   ReminderConfig copyWith({
     ReminderMode? mode,
@@ -34,24 +46,32 @@ class ReminderConfig {
     bool? quiet,
     int? quietFrom,
     int? quietTo,
-  }) =>
-      ReminderConfig(
-        mode: mode ?? this.mode,
-        intervalHours: intervalHours ?? this.intervalHours,
-        times: times ?? this.times,
-        quiet: quiet ?? this.quiet,
-        quietFrom: quietFrom ?? this.quietFrom,
-        quietTo: quietTo ?? this.quietTo,
-      );
+    int? skipHours,
+    bool? askSkip,
+    int? Function()? keepAtMs,
+  }) => ReminderConfig(
+    mode: mode ?? this.mode,
+    intervalHours: intervalHours ?? this.intervalHours,
+    times: times ?? this.times,
+    quiet: quiet ?? this.quiet,
+    quietFrom: quietFrom ?? this.quietFrom,
+    quietTo: quietTo ?? this.quietTo,
+    skipHours: skipHours ?? this.skipHours,
+    askSkip: askSkip ?? this.askSkip,
+    keepAtMs: keepAtMs == null ? this.keepAtMs : keepAtMs(),
+  );
 
   Map<String, Object> toJson() => {
-        'mode': mode.name,
-        'intervalHours': intervalHours,
-        'times': times,
-        'quiet': quiet,
-        'quietFrom': quietFrom,
-        'quietTo': quietTo,
-      };
+    'mode': mode.name,
+    'intervalHours': intervalHours,
+    'times': times,
+    'quiet': quiet,
+    'quietFrom': quietFrom,
+    'quietTo': quietTo,
+    'skipHours': skipHours,
+    'askSkip': askSkip,
+    'keepAtMs': ?keepAtMs,
+  };
 
   /// Anything unreadable means no reminder rather than an error: this must
   /// never keep the readings from being shown.
@@ -61,17 +81,21 @@ class ReminderConfig {
       int minute(String key) => (map[key] as int) % _minutesPerDay;
       return ReminderConfig(
         mode: ReminderMode.values.byName(map['mode'] as String),
-        intervalHours:
-            (map['intervalHours'] as int).clamp(1, maxIntervalHours),
-        times: ({for (final t in map['times'] as List) t as int}
-                .where((t) => t >= 0 && t < _minutesPerDay)
-                .toList()
-              ..sort())
-            .take(maxTimes)
-            .toList(),
+        intervalHours: (map['intervalHours'] as int).clamp(1, maxIntervalHours),
+        times:
+            ({for (final t in map['times'] as List) t as int}
+                    .where((t) => t >= 0 && t < _minutesPerDay)
+                    .toList()
+                  ..sort())
+                .take(maxTimes)
+                .toList(),
         quiet: map['quiet'] as bool,
         quietFrom: minute('quietFrom'),
         quietTo: minute('quietTo'),
+        // Missing before 0.5.0.
+        skipHours: (map['skipHours'] as int? ?? 1).clamp(0, maxSkipHours),
+        askSkip: map['askSkip'] as bool? ?? true,
+        keepAtMs: map['keepAtMs'] as int?,
       );
     } catch (_) {
       return const ReminderConfig();
@@ -92,7 +116,8 @@ class ReminderConfig {
       case ReminderMode.interval:
         if (lastMeasurement == null) return const [];
         final at = _afterQuiet(
-            lastMeasurement.add(Duration(hours: intervalHours)));
+          lastMeasurement.add(Duration(hours: intervalHours)),
+        );
         return [if (at.isAfter(now)) (at: at, daily: false)];
       case ReminderMode.fixedTimes:
         return [
@@ -102,16 +127,43 @@ class ReminderConfig {
     }
   }
 
-  static DateTime _nextFixed(int minute, DateTime? last, DateTime now) {
+  /// The reminder that a reading at [reading] makes unnecessary, if the one
+  /// before, at [previous], did not already: the user may want to know.
+  DateTime? skippedBy(
+    DateTime reading, {
+    required DateTime? previous,
+    required DateTime now,
+  }) {
+    if (mode != ReminderMode.fixedTimes || skipHours == 0) return null;
+    final before = plan(lastMeasurement: previous, now: now);
+    final after = {
+      for (final r in plan(lastMeasurement: reading, now: now)) r.at,
+    };
+    return before
+        .map((r) => r.at)
+        .where((at) => !after.contains(at))
+        .firstOrNull;
+  }
+
+  bool _skips(DateTime at, DateTime? last) =>
+      skipHours > 0 &&
+      last != null &&
+      !last.isBefore(at.subtract(Duration(hours: skipHours))) &&
+      at.millisecondsSinceEpoch != keepAtMs;
+
+  DateTime _nextFixed(int minute, DateTime? last, DateTime now) {
     // By calendar day, not by 24 hours: those differ when clocks change.
     DateTime onDay(int offset) => DateTime(
-        now.year, now.month, now.day + offset, minute ~/ 60, minute % 60);
-    for (var offset = 0;; offset++) {
+      now.year,
+      now.month,
+      now.day + offset,
+      minute ~/ 60,
+      minute % 60,
+    );
+    for (var offset = 0; ; offset++) {
       final at = onDay(offset);
       if (!at.isAfter(now)) continue;
-      final done =
-          last != null && !last.isBefore(at.subtract(alreadyMeasured));
-      if (!done) return at;
+      if (!_skips(at, last)) return at;
     }
   }
 
@@ -124,8 +176,13 @@ class ReminderConfig {
         : minute >= quietFrom && minute < quietTo;
     if (!inside) return at;
     final nextDay = overnight && minute >= quietFrom;
-    return DateTime(at.year, at.month, at.day + (nextDay ? 1 : 0),
-        quietTo ~/ 60, quietTo % 60);
+    return DateTime(
+      at.year,
+      at.month,
+      at.day + (nextDay ? 1 : 0),
+      quietTo ~/ 60,
+      quietTo % 60,
+    );
   }
 }
 

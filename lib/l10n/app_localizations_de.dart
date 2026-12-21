@@ -458,8 +458,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reminderFixed => 'Zu festen Uhrzeiten';
 
   @override
-  String get reminderFixedHint =>
-      'Jeden Tag, außer es wurde in der Stunde davor schon gemessen';
+  String get reminderFixedHint => 'Jeden Tag zu den gewählten Uhrzeiten';
 
   @override
   String reminderHours(int hours) {
@@ -610,4 +609,52 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reminderExact => 'Pünktlich erinnern';
+
+  @override
+  String reminderSkipHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Aussetzen nach Messung in den $hours Stunden davor',
+      one: 'Aussetzen nach Messung in der Stunde davor',
+      zero: 'Nie aussetzen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderSkipHoursHint =>
+      'Eine Messung kurz vor der Uhrzeit ersetzt die Erinnerung';
+
+  @override
+  String get reminderSkipAsk => 'Nach einer Messung nachfragen';
+
+  @override
+  String get reminderSkipAskOn => 'Du entscheidest jedes Mal';
+
+  @override
+  String get reminderSkipAskOff =>
+      'Die Erinnerung entfällt, ein Hinweis bietet „Trotzdem erinnern“';
+
+  @override
+  String get reminderSkipTitle => 'Erinnerung aussetzen?';
+
+  @override
+  String reminderSkipBody(String when) {
+    return 'Nach dieser Messung ist die Erinnerung um $when nicht mehr nötig.';
+  }
+
+  @override
+  String get reminderSkipDontAsk => 'Nicht mehr fragen';
+
+  @override
+  String get reminderSkip => 'Aussetzen';
+
+  @override
+  String get reminderKeep => 'Trotzdem erinnern';
+
+  @override
+  String reminderSkipped(String when) {
+    return 'Erinnerung um $when ausgesetzt';
+  }
 }

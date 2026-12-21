@@ -860,7 +860,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderFixedHint.
   ///
   /// In de, this message translates to:
-  /// **'Jeden Tag, außer es wurde in der Stunde davor schon gemessen'**
+  /// **'Jeden Tag zu den gewählten Uhrzeiten'**
   String get reminderFixedHint;
 
   /// Interval after the last reading
@@ -1102,6 +1102,72 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Pünktlich erinnern'**
   String get reminderExact;
+
+  /// Setting for skipping a fixed-time reminder
+  ///
+  /// In de, this message translates to:
+  /// **'{hours, plural, =0{Nie aussetzen} =1{Aussetzen nach Messung in der Stunde davor} other{Aussetzen nach Messung in den {hours} Stunden davor}}'**
+  String reminderSkipHours(int hours);
+
+  /// No description provided for @reminderSkipHoursHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Eine Messung kurz vor der Uhrzeit ersetzt die Erinnerung'**
+  String get reminderSkipHoursHint;
+
+  /// No description provided for @reminderSkipAsk.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach einer Messung nachfragen'**
+  String get reminderSkipAsk;
+
+  /// No description provided for @reminderSkipAskOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Du entscheidest jedes Mal'**
+  String get reminderSkipAskOn;
+
+  /// No description provided for @reminderSkipAskOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Erinnerung entfällt, ein Hinweis bietet „Trotzdem erinnern“'**
+  String get reminderSkipAskOff;
+
+  /// No description provided for @reminderSkipTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Erinnerung aussetzen?'**
+  String get reminderSkipTitle;
+
+  /// Asked after saving a reading
+  ///
+  /// In de, this message translates to:
+  /// **'Nach dieser Messung ist die Erinnerung um {when} nicht mehr nötig.'**
+  String reminderSkipBody(String when);
+
+  /// No description provided for @reminderSkipDontAsk.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht mehr fragen'**
+  String get reminderSkipDontAsk;
+
+  /// No description provided for @reminderSkip.
+  ///
+  /// In de, this message translates to:
+  /// **'Aussetzen'**
+  String get reminderSkip;
+
+  /// No description provided for @reminderKeep.
+  ///
+  /// In de, this message translates to:
+  /// **'Trotzdem erinnern'**
+  String get reminderKeep;
+
+  /// Shown after saving a reading
+  ///
+  /// In de, this message translates to:
+  /// **'Erinnerung um {when} ausgesetzt'**
+  String reminderSkipped(String when);
 }
 
 class _AppLocalizationsDelegate

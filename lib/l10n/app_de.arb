@@ -291,7 +291,7 @@
   "reminderInterval": "Einige Stunden nach der letzten Messung",
   "reminderIntervalHint": "Einmal je Messung",
   "reminderFixed": "Zu festen Uhrzeiten",
-  "reminderFixedHint": "Jeden Tag, außer es wurde in der Stunde davor schon gemessen",
+  "reminderFixedHint": "Jeden Tag zu den gewählten Uhrzeiten",
   "reminderHours": "{hours, plural, =1{Nach 1 Stunde} other{Nach {hours} Stunden}}",
   "@reminderHours": {
     "description": "Interval after the last reading",
@@ -398,5 +398,40 @@
   "passwordShow": "Passwort zeigen",
   "passwordHide": "Passwort verbergen",
   "open": "Öffnen",
-  "reminderExact": "Pünktlich erinnern"
+  "reminderExact": "Pünktlich erinnern",
+  "reminderSkipHours": "{hours, plural, =0{Nie aussetzen} =1{Aussetzen nach Messung in der Stunde davor} other{Aussetzen nach Messung in den {hours} Stunden davor}}",
+  "@reminderSkipHours": {
+    "description": "Setting for skipping a fixed-time reminder",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderSkipHoursHint": "Eine Messung kurz vor der Uhrzeit ersetzt die Erinnerung",
+  "reminderSkipAsk": "Nach einer Messung nachfragen",
+  "reminderSkipAskOn": "Du entscheidest jedes Mal",
+  "reminderSkipAskOff": "Die Erinnerung entfällt, ein Hinweis bietet „Trotzdem erinnern“",
+  "reminderSkipTitle": "Erinnerung aussetzen?",
+  "reminderSkipBody": "Nach dieser Messung ist die Erinnerung um {when} nicht mehr nötig.",
+  "@reminderSkipBody": {
+    "description": "Asked after saving a reading",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSkipDontAsk": "Nicht mehr fragen",
+  "reminderSkip": "Aussetzen",
+  "reminderKeep": "Trotzdem erinnern",
+  "reminderSkipped": "Erinnerung um {when} ausgesetzt",
+  "@reminderSkipped": {
+    "description": "Shown after saving a reading",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  }
 }
