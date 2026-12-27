@@ -58,12 +58,13 @@ class HomeScreen extends ConsumerWidget {
         .value
         ?.where((p) => p.id == id)
         .firstOrNull;
-    if (profile == null) return;
+    // Tapped again while measuring: the open editor is the one wanted.
+    if (profile == null || MeasurementEditorScreen.openForNew > 0) return;
     ref.read(selectedProfileProvider.notifier).select(id);
     ref.read(selectedTabProvider.notifier).select(HomeTab.log);
     final unit = ref.read(preferencesProvider).value!.unit;
     final measurements = await ref.read(measurementsProvider(id).future);
-    if (!context.mounted) return;
+    if (!context.mounted || MeasurementEditorScreen.openForNew > 0) return;
     await Navigator.push(
         context,
         MaterialPageRoute<void>(

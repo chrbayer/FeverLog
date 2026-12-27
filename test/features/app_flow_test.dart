@@ -7,6 +7,7 @@ import 'package:feverlog/domain/reminder.dart';
 import 'package:feverlog/features/analysis/fever_chart.dart';
 import 'package:feverlog/features/home/home_screen.dart';
 import 'package:feverlog/features/settings/backup_dialogs.dart';
+import 'package:feverlog/features/measurement/measurement_editor_screen.dart';
 import 'package:feverlog/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -147,8 +148,13 @@ void main() {
       container.read(openedReminderProvider.notifier).open(1);
       await tester.pumpAndSettle();
       expect(find.text(de ? 'Neue Messung' : 'New reading'), findsOneWidget);
+      // Tapped again while measuring: no second editor underneath.
+      container.read(openedReminderProvider.notifier).open(1);
+      await tester.pumpAndSettle();
+      expect(find.byType(MeasurementEditorScreen), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
+      expect(find.byType(MeasurementEditorScreen), findsNothing);
 
       await tester.tap(find.byIcon(Icons.settings_outlined));
       await tester.pumpAndSettle();

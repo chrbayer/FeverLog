@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,6 +33,14 @@ class MeasurementEditorScreen extends ConsumerStatefulWidget {
     this.previous,
   });
 
+  /// How many editors for a new reading are open, so that a reminder tapped
+  /// again does not stack a second one on top.
+  static int openForNew = 0;
+
+  /// The clock a new reading follows; tests move it on.
+  @visibleForTesting
+  static DateTime Function() now = DateTime.now;
+
   @override
   ConsumerState<MeasurementEditorScreen> createState() =>
       _MeasurementEditorScreenState();
@@ -50,11 +60,28 @@ class _MeasurementEditorScreenState
     widget.measurement?.symptoms ?? '',
   );
   late DateTime _at = widget.measurement == null
-      ? DateTime.now()
+      ? MeasurementEditorScreen.now()
       : DateTime.fromMillisecondsSinceEpoch(widget.measurement!.measuredAtMs);
+  /// A new reading follows the clock until the time is set by hand: taking
+  /// a temperature can take longer than a minute.
+  Timer? _ticker;
   bool _initialized = false;
   bool _inFuture = false;
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.measurement == null) {
+      MeasurementEditorScreen.openForNew++;
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+        final now = MeasurementEditorScreen.now();
+        if (now.minute != _at.minute || now.hour != _at.hour) {
+          setState(() => _at = now);
+        }
+      });
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -70,19 +97,24 @@ class _MeasurementEditorScreenState
 
   @override
   void dispose() {
+    if (widget.measurement == null) MeasurementEditorScreen.openForNew--;
+    _ticker?.cancel();
     _temperature.dispose();
     _note.dispose();
     super.dispose();
   }
 
   void _setTime(DateTime at) => setState(() {
+    _ticker?.cancel();
+    _ticker = null;
     _at = at;
-    _inFuture = at.isAfter(DateTime.now());
+    _inFuture = at.isAfter(MeasurementEditorScreen.now());
   });
 
   Future<void> _save() async {
     if (_busy) return;
-    setState(() => _inFuture = _at.isAfter(DateTime.now()));
+    if (_ticker != null) _at = MeasurementEditorScreen.now();
+    setState(() => _inFuture = _at.isAfter(MeasurementEditorScreen.now()));
     if (!_form.currentState!.validate() || _inFuture) return;
     setState(() => _busy = true);
     final repository = ref.read(measurementRepositoryProvider);
