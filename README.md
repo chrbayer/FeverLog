@@ -10,7 +10,7 @@ bleiben auf dem Gerät, ohne Konto und ohne Cloud.
 Fertig:
 
 - mehrere Profile, eines davon als Standard
-- Messungen mit Temperatur, Zeitpunkt, Messort, Methode und Notiz
+- Messungen mit Temperatur, Zeitpunkt, Messort, Methode, Symptomen und Notiz
 - Medikamente, die das Fieber beeinflussen oder den Verlauf erklären
 - Episoden, die Messungen und Medikamente einer Krankheit zusammenfassen
 - Diagramm und Kennzahlen für 24 Stunden, 7 oder 30 Tage, einen freien
@@ -22,10 +22,6 @@ Fertig:
 - PDF-Report für die Arztpraxis, genau für die gewählte Auswertung
 - Sicherung als Datei, auf Wunsch mit Passwort verschlüsselt, und
   Wiederherstellung
-
-Geplant:
-
-- Veröffentlichung bei F-Droid
 
 Die Fieberstufen und Korrekturwerte sind Anhaltspunkte und ersetzen keine
 ärztliche Beurteilung.
@@ -55,8 +51,30 @@ keytool -genkeypair -v -keystore ~/keys/feverlog.jks -alias feverlog \
 
 Zum Bauen `FEVERLOG_KEYSTORE_PATH` und `FEVERLOG_KEYSTORE_PASS` setzen.
 
+### Veröffentlichen
+
+Jede Version erscheint als GitHub-Release und bei F-Droid, das die App selbst
+baut und mit dem Release vergleicht. Die Schritte stehen in
+[RELEASE.md](RELEASE.md).
+
+### Store-Texte und Screenshots
+
+Unter `fastlane/metadata/android/` liegen Titel, Beschreibungen,
+Änderungshinweise und Bilder so, wie F-Droid sie aus dem Repository liest. Die
+Screenshots kommen aus der App selbst:
+
+```bash
+flutter test tool/screenshots_test.dart --update-goldens
+```
+
+### SQLite
+
+`third_party/sqlite/` enthält den SQLite-Quelltext, den der Build übersetzt,
+statt eine fertige Bibliothek herunterzuladen. Details dort im README.
+
 ## Lizenz
 
-GPL-3.0-or-later, siehe [LICENSE](LICENSE). Die Schrift Roboto in
+GPL-3.0-or-later, siehe [LICENSE](LICENSE). SQLite in `third_party/sqlite/`
+ist gemeinfrei. Die Schrift Roboto in
 `assets/fonts/` steht unter der
 [Apache-Lizenz 2.0](assets/fonts/Roboto_LICENSE.txt).

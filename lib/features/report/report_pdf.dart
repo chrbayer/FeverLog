@@ -271,9 +271,11 @@ pw.Widget _chart(
   final ticks = [
     for (var t = axis.min; t <= axis.max; t += axis.step) t,
   ];
-  final format = data.period.isShort
-      ? DateFormat.Hm(l10n.localeName)
-      : DateFormat.Md(l10n.localeName);
+  final format = switch (data.period.axisLabel) {
+    AxisLabel.time => DateFormat.Hm(l10n.localeName),
+    AxisLabel.dateTime => DateFormat.Md(l10n.localeName).add_Hm(),
+    AxisLabel.date => DateFormat.Md(l10n.localeName),
+  };
   const small = pw.TextStyle(fontSize: 8, color: _grey);
 
   return pw.SizedBox(

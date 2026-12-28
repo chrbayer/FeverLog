@@ -1,0 +1,1 @@
+Record and analyse fever, even by time of day. Offline, no account.

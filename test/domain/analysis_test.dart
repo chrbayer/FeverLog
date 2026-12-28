@@ -2,6 +2,15 @@ import 'package:feverlog/domain/analysis.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('axis labels never repeat a date alone', () {
+    final from = DateTime(2026, 12, 20);
+    AxisLabel over(Duration span) => Period(from, from.add(span)).axisLabel;
+    expect(over(const Duration(hours: 24)), AxisLabel.time);
+    expect(over(const Duration(hours: 60)), AxisLabel.dateTime);
+    expect(over(const Duration(days: 4)), AxisLabel.dateTime);
+    expect(over(const Duration(days: 7)), AxisLabel.date);
+  });
+
   FeverPoint at(int hour, int centi) =>
       (at: DateTime.utc(2026, 1, 1, hour), centi: centi);
 

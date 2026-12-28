@@ -3,7 +3,7 @@ description: "Record and manage fever measurements, offline."
 publish_to: 'none'
 # The part after "+" is the Android versionCode: X.Y.Z -> X*10000+Y*100+Z.
 # test/project_config_test.dart keeps the two in step.
-version: 0.6.2+602
+version: 1.0.0+10000
 
 environment:
   sdk: ^3.14.4
@@ -41,3 +41,14 @@ flutter:
     # For the PDF report, whose built-in fonts know no more than Latin-1.
     - assets/fonts/Roboto-Regular.ttf
     - assets/fonts/Roboto-Bold.ttf
+
+# SQLite from the source in third_party/sqlite instead of a binary the
+# package would download: F-Droid builds from source only. No build ID, or
+# the NDK's install path would change bytes in the APK (see CLAUDE.md).
+hooks:
+  user_defines:
+    sqlite3:
+      source: source
+      path: third_party/sqlite/sqlite3.c
+      additional_flags:
+        - -Wl,--build-id=none

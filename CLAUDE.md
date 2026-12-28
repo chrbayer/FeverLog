@@ -67,3 +67,33 @@ flutter test
   `USE_EXACT_ALARM`, das ist für Wecker-Apps gedacht.
 - Nach einem erzwungenen Beenden löscht Android alle Termine bis zum nächsten
   Start. Xiaomi tut das schon beim Wegwischen, wenn der Autostart fehlt.
+
+## Veröffentlichen für F-Droid
+
+Die Schritte stehen in `RELEASE.md`, hier steht, warum sie so sind. Vorbild ist
+`mt`.
+
+`./build_android.sh --github` baut das APK für alle und drei APKs nach
+Prozessorart und legt sie als GitHub-Release `v<Version>` ab. F-Droid baut die
+drei nach und übernimmt die Signatur **nur, wenn jedes Byte stimmt**. Deshalb:
+
+* Vor dem ersten Build wird geprüft: Schlüssel gesetzt, Flutter genau aus
+  `.flutter-version`, Arbeitsbaum sauber, HEAD genau auf dem gepushten Tag.
+* Gebaut wird unter `/home/chrbayer/FeverLog` mit `PUB_CACHE` im Projekt, wie
+  in der Recipe. Flutter schreibt den Pfad von
+  `.dart_tool/flutter_build/dart_plugin_registrant.dart` in `libapp.so`; aus
+  einem anderen Ordner gebaut, unterscheidet sich genau das. Nachgeprüft:
+  zweimal frisch im selben Pfad gebaut, sind die APKs gleich.
+* Die versionCodes je Prozessorart sind `10 * versionCode + 1/2/3`
+  (`build.gradle.kts`), die Änderungshinweise heißen danach.
+* Hochgeladen wird ohne `--clobber`.
+
+**Native Bibliotheken ohne Build-ID.** Der NDK linkt mit `--build-id=sha1`,
+einem Hash über die ungestrippte Bibliothek samt absoluter Pfade. Für die
+CMake-Builds der Plugins (`libdartjni.so`) schaltet `build.gradle.kts` sie
+ab, für SQLite `additional_flags` in `pubspec.yaml`.
+
+**SQLite aus Quelltext.** `package:sqlite3` lädt sonst eine fertige
+Bibliothek von GitHub, und F-Droid nimmt keine vorgebauten Binärdateien.
+`hooks: user_defines: sqlite3: source: source` übersetzt stattdessen
+`third_party/sqlite/sqlite3.c`, auch für `flutter test`.

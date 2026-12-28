@@ -7,8 +7,13 @@ class Period {
 
   const Period(this.from, this.to);
 
-  /// Short enough for times of day on its axis rather than dates.
-  bool get isShort => to.difference(from) <= const Duration(hours: 48);
+  /// What the labels on a time axis over this period show: times within a
+  /// day, then date and time while dates alone would repeat, then dates.
+  AxisLabel get axisLabel => switch (to.difference(from)) {
+    <= const Duration(hours: 24) => AxisLabel.time,
+    <= const Duration(days: 4) => AxisLabel.dateTime,
+    _ => AxisLabel.date,
+  };
 
   bool contains(DateTime at) => !at.isBefore(from) && !at.isAfter(to);
 
@@ -21,6 +26,8 @@ class Period {
 sealed class AnalysisRange {
   const AnalysisRange();
 }
+
+enum AxisLabel { time, dateTime, date }
 
 class LastHours extends AnalysisRange {
   final int hours;

@@ -71,6 +71,45 @@ android {
     }
 }
 
+// Version codes for APKs split by ABI (`flutter build apk --split-per-abi`).
+//
+// F-Droid builds one APK per ABI and expects versionCode * 10 plus a digit per
+// ABI: 10000 becomes 100001, 100002 and 100003. Its client picks the highest
+// code a device can run, so the digits climb with capability. Flutter would
+// put abi * 1000 in front instead; the property turns that off. The universal
+// APK has no ABI filter and keeps the plain code from pubspec.yaml.
+extra["force-version-code-ignoring-abi"] = "true"
+
+val abiDigits = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86_64" to 3)
+
+@Suppress("DEPRECATION")
+(extensions.getByName("android") as com.android.build.gradle.AppExtension)
+    .applicationVariants.all {
+        val baseCode = versionCode
+        outputs.all {
+            val output = this as com.android.build.gradle.api.ApkVariantOutput
+            val abi = output.getFilter(com.android.build.VariantOutput.FilterType.ABI)
+            val digit = abiDigits[abi] ?: return@all
+            output.versionCodeOverride = baseCode * 10 + digit
+        }
+    }
+
+// Native libraries that plugins compile from C (libdartjni.so from
+// package:jni) must come out byte for byte the same on every machine, or
+// F-Droid's reproducible build rejects the release. The NDK links with
+// --build-id=sha1, a hash over the unstripped library whose debug info holds
+// absolute paths such as the NDK's location; the stripped library keeps the
+// ID. Turning it off removes those bytes. SQLite gets the same flag through
+// its build hook in pubspec.yaml.
+rootProject.subprojects {
+    plugins.withId("com.android.library") {
+        @Suppress("DEPRECATION")
+        (extensions.getByName("android") as com.android.build.gradle.LibraryExtension)
+            .defaultConfig.externalNativeBuild.cmake
+            .arguments("-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--build-id=none")
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

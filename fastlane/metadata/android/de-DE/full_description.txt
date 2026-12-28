@@ -1,0 +1,33 @@
+FeverLog zeichnet Fiebermessungen auf und hilft, den Verlauf zu verstehen, für dich selbst oder für die ganze Familie. Alle Daten bleiben auf dem Gerät: kein Konto, keine Cloud, kein Internet.
+
+<b>Auswerten, wie man es braucht</b>
+<ul>
+<li><b>Nach Uhrzeit filtern:</b> Zeigt nur die Messungen gegen eine bestimmte Uhrzeit, zum Beispiel alle gegen 22 Uhr, mit ± 30, 60 oder 120 Minuten Spielraum. So sieht man, ob das Fieber abends steigt oder morgens fällt, über Tage und Wochen.</li>
+<li>Zeiträume: 24 Stunden, 7 oder 30 Tage, ein frei gewählter Zeitraum oder eine ganze Krankheit.</li>
+<li>Diagramm mit Fiebergrenze und eingezeichneten Medikamenten, dazu Höchst-, Tiefst- und Durchschnittswert und die geschätzte Fieberdauer.</li>
+<li>PDF-Bericht für die Arztpraxis, genau für die gewählte Auswertung.</li>
+</ul>
+
+<b>Schnell eingetragen</b>
+<ul>
+<li>Temperatur, Zeitpunkt, Messort und Methode; Messort und Methode werden von der letzten Messung übernommen.</li>
+<li>Häufige Symptome wie Schüttelfrost oder Kopfschmerzen zum Antippen, dazu eine Notiz.</li>
+<li>Medikamente, die das Fieber beeinflussen, mit Dosis.</li>
+<li>Episoden fassen die Messungen einer Krankheit zusammen.</li>
+</ul>
+
+<b>Erinnerungen</b>
+<ul>
+<li>Einige Stunden nach der letzten Messung oder zu festen Uhrzeiten, je Profil.</li>
+<li>Wer kurz vorher schon gemessen hat, wird nicht noch einmal erinnert, auf Wunsch mit Nachfrage.</li>
+</ul>
+
+<b>Außerdem</b>
+<ul>
+<li>Mehrere Profile, eines davon als Standard.</li>
+<li>Einstellbare Korrektur je Messort, als Schätzung neben dem abgelesenen Wert, der immer unverändert gespeichert bleibt.</li>
+<li>Sicherung als Datei, auf Wunsch mit Passwort verschlüsselt (AES-256-GCM).</li>
+<li>°C und °F, Deutsch und Englisch, helles und dunkles Design.</li>
+</ul>
+
+Fieberstufen und Korrekturwerte sind Anhaltspunkte und ersetzen keine ärztliche Beurteilung.

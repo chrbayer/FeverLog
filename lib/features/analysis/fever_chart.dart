@@ -41,8 +41,11 @@ class FeverChart extends StatelessWidget {
     final high = values.reduce((a, b) => a > b ? a : b);
     final axis = temperatureAxis(values, unit);
     final maxX = _x(period.to);
-    final axisFormat =
-        period.isShort ? DateFormat.Hm(l10n.localeName) : DateFormat.Md(l10n.localeName);
+    final axisFormat = switch (period.axisLabel) {
+      AxisLabel.time => DateFormat.Hm(l10n.localeName),
+      AxisLabel.dateTime => DateFormat.Md(l10n.localeName).add_Hm(),
+      AxisLabel.date => DateFormat.Md(l10n.localeName),
+    };
 
     return Semantics(
       label: l10n.chartLabel(points.length, l10n.temperatureText(low, unit),

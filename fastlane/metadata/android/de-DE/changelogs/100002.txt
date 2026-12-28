@@ -1,0 +1,1 @@
+Erste Version bei F-Droid: Fieber aufzeichnen mit Messort, Symptomen und Medikamenten, Auswertung nach Zeitraum, Episode und Uhrzeit, PDF-Bericht, Erinnerungen und verschlüsselte Sicherung.

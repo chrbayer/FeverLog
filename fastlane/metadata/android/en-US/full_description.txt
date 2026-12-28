@@ -1,0 +1,33 @@
+FeverLog records fever readings and helps you understand their course, for yourself or the whole family. All data stays on the device: no account, no cloud, no internet.
+
+<b>Analyse it the way you need</b>
+<ul>
+<li><b>Filter by time of day:</b> shows only the readings taken around a given time, for example all around 10 pm, within ± 30, 60 or 120 minutes. You see whether the fever rises in the evening or falls in the morning, over days and weeks.</li>
+<li>Periods: 24 hours, 7 or 30 days, any range you choose, or a whole illness.</li>
+<li>Chart with the fever threshold and medications marked, plus highest, lowest and average value and the estimated fever duration.</li>
+<li>PDF report for the doctor, exactly for the chosen analysis.</li>
+</ul>
+
+<b>Quick to enter</b>
+<ul>
+<li>Temperature, time, site and method; site and method are taken over from the last reading.</li>
+<li>Common symptoms such as chills or headache to tick off, plus a note.</li>
+<li>Medications that affect the fever, with dose.</li>
+<li>Episodes group the readings of one illness.</li>
+</ul>
+
+<b>Reminders</b>
+<ul>
+<li>A few hours after the last reading or at fixed times, per profile.</li>
+<li>Measured shortly before? Then the reminder is skipped, asking first if you like.</li>
+</ul>
+
+<b>Also</b>
+<ul>
+<li>Several profiles, one of them the default.</li>
+<li>Adjustable correction per site, shown as an estimate next to the reading, which is always stored as read.</li>
+<li>Backup as a file, optionally encrypted with a password (AES-256-GCM).</li>
+<li>°C and °F, German and English, light and dark theme.</li>
+</ul>
+
+Fever levels and corrections are guidance and no substitute for medical advice.
