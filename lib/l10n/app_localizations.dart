@@ -515,11 +515,17 @@ abstract class AppLocalizations {
   /// **'Die Datei ließ sich nicht prüfen. Bitte sieh nach, ob sie vollständig ist.'**
   String get fileUnconfirmed;
 
-  /// No description provided for @fileSharedUnchecked.
+  /// No description provided for @fileSaveHint.
   ///
   /// In de, this message translates to:
-  /// **'Ob die Datei in der anderen App vollständig ankommt, kann FeverLog nicht prüfen. Sicherer ist „Als Datei speichern“.'**
-  String get fileSharedUnchecked;
+  /// **'Wird danach geprüft, auch in Cloud-Apps möglich'**
+  String get fileSaveHint;
+
+  /// No description provided for @fileShareHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ob die Datei ankommt, kann FeverLog nicht prüfen. Zählt nicht als Sicherung.'**
+  String get fileShareHint;
 
   /// No description provided for @backupEmpty.
   ///

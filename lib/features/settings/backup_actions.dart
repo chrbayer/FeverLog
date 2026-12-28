@@ -37,7 +37,7 @@ class BackupActions {
       if (!context.mounted) return;
       final done = await deliverFile(context, 'feverlog-$stamp.json',
           'application/json', utf8.encode(text),
-          warnWhenShared: true);
+          isBackup: true);
       if (done) await settings.setLastBackup(now);
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.backupFailed)));

@@ -247,8 +247,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The file could not be checked. Please make sure that it is complete.';
 
   @override
-  String get fileSharedUnchecked =>
-      'FeverLog cannot check whether the file arrives complete in the other app. “Save to file” is safer.';
+  String get fileSaveHint => 'Checked afterwards, also possible in cloud apps';
+
+  @override
+  String get fileShareHint =>
+      'FeverLog cannot check whether the file arrives. Does not count as a backup.';
 
   @override
   String get backupEmpty => 'The file is empty (0 bytes). Nothing was changed.';

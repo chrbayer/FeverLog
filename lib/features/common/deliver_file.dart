@@ -10,10 +10,11 @@ import '../../platform/share_file.dart';
 ///
 /// True only for a saved file that was read back and is complete. What
 /// another app makes of a shared one stays unknown: Nextcloud once kept an
-/// empty file. With [warnWhenShared] the user is told to look for themselves.
+/// empty file. [isBackup] says so before the choice, as afterwards the other
+/// app covers this one.
 Future<bool> deliverFile(BuildContext context, String name, String mimeType,
     Uint8List bytes,
-    {bool warnWhenShared = false}) async {
+    {bool isBackup = false}) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final save = await showModalBottomSheet<bool>(
@@ -26,11 +27,13 @@ Future<bool> deliverFile(BuildContext context, String name, String mimeType,
           ListTile(
             leading: const Icon(Icons.save_alt),
             title: Text(l10n.fileSave),
+            subtitle: isBackup ? Text(l10n.fileSaveHint) : null,
             onTap: () => Navigator.pop(context, true),
           ),
           ListTile(
             leading: const Icon(Icons.share_outlined),
             title: Text(l10n.fileShare),
+            subtitle: isBackup ? Text(l10n.fileShareHint) : null,
             onTap: () => Navigator.pop(context, false),
           ),
         ],
@@ -38,15 +41,14 @@ Future<bool> deliverFile(BuildContext context, String name, String mimeType,
     ),
   );
   if (save == null) return false;
-  void say(String text) => messenger.showSnackBar(SnackBar(
-      content: Text(text), duration: const Duration(seconds: 8)));
   if (!save) {
-    final shared = await shareFile(name, mimeType, bytes);
-    if (shared && warnWhenShared) say(l10n.fileSharedUnchecked);
+    await shareFile(name, mimeType, bytes);
     return false;
   }
   final saved = await saveDocument(name, mimeType, bytes);
   if (saved == null) return false;
-  say(saved ? l10n.fileSaved : l10n.fileUnconfirmed);
+  messenger.showSnackBar(SnackBar(
+      content: Text(saved ? l10n.fileSaved : l10n.fileUnconfirmed),
+      duration: const Duration(seconds: 8)));
   return saved;
 }

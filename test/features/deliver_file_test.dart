@@ -32,13 +32,14 @@ void main() {
     await tester.pumpWidget(_app(Builder(
         builder: (context) => TextButton(
             onPressed: () async => done = await deliverFile(context,
-                'a.json', 'application/json', Uint8List.fromList([1, 2])),
+                'a.json', 'application/json', Uint8List.fromList([1, 2]), isBackup: true),
             child: const Text('go')))));
 
     Future<void> save() async {
       await tester.tap(find.text('go'));
       await tester.pumpAndSettle();
       expect(find.text('Share …'), findsOneWidget);
+      expect(find.textContaining('cannot check'), findsOneWidget);
       await tester.tap(find.text('Save to file'));
       await tester.pumpAndSettle();
     }
