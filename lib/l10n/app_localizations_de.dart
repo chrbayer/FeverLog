@@ -243,8 +243,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fileSaved => 'Datei gespeichert und geprüft';
 
   @override
-  String get fileUnconfirmed =>
-      'Die Datei ließ sich nicht prüfen. Bitte sieh nach, ob sie vollständig ist.';
+  String fileUnconfirmed(String problem) {
+    return 'Die Datei ließ sich nicht prüfen. Bitte sieh nach, ob sie vollständig ist. ($problem)';
+  }
 
   @override
   String get fileSaveHint => 'Wird danach geprüft, auch in Cloud-Apps möglich';

@@ -509,11 +509,11 @@ abstract class AppLocalizations {
   /// **'Datei gespeichert und geprüft'**
   String get fileSaved;
 
-  /// No description provided for @fileUnconfirmed.
+  /// problem is technical
   ///
   /// In de, this message translates to:
-  /// **'Die Datei ließ sich nicht prüfen. Bitte sieh nach, ob sie vollständig ist.'**
-  String get fileUnconfirmed;
+  /// **'Die Datei ließ sich nicht prüfen. Bitte sieh nach, ob sie vollständig ist. ({problem})'**
+  String fileUnconfirmed(String problem);
 
   /// No description provided for @fileSaveHint.
   ///

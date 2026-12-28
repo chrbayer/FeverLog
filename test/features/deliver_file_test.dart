@@ -18,7 +18,7 @@ Widget _app(Widget home) => MaterialApp(
 void main() {
   testWidgets('a file can be saved without any other app', (tester) async {
     final calls = <MethodCall>[];
-    bool? answer = true;
+    String? answer = '';
     const channel = MethodChannel('com.chrbayer.feverlog/system');
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel,
         (call) async {
@@ -57,13 +57,13 @@ void main() {
     expect(done, isFalse);
 
     // Nor is a file that does not read back as it was written.
-    answer = false;
+    answer = '0 / 2 B';
     await save();
     expect(done, isFalse);
     ScaffoldMessenger.of(tester.element(find.text('go')))
         .removeCurrentSnackBar();
     await tester.pumpAndSettle();
-    expect(find.textContaining('could not be checked'), findsOneWidget);
+    expect(find.textContaining('(0 / 2 B)'), findsOneWidget);
 
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();

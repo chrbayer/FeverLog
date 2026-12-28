@@ -45,10 +45,12 @@ Future<bool> deliverFile(BuildContext context, String name, String mimeType,
     await shareFile(name, mimeType, bytes);
     return false;
   }
-  final saved = await saveDocument(name, mimeType, bytes);
-  if (saved == null) return false;
+  final problem = await saveDocument(name, mimeType, bytes);
+  if (problem == null) return false;
+  final saved = problem.isEmpty;
   messenger.showSnackBar(SnackBar(
-      content: Text(saved ? l10n.fileSaved : l10n.fileUnconfirmed),
+      content: Text(
+          saved ? l10n.fileSaved : l10n.fileUnconfirmed(problem)),
       duration: const Duration(seconds: 8)));
   return saved;
 }

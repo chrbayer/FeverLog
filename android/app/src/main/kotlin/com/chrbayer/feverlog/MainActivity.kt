@@ -11,6 +11,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileInputStream
 import java.util.TimeZone
 
 /** What Dart cannot find out or open by itself. */
@@ -76,8 +77,8 @@ class MainActivity : FlutterActivity() {
      * cache rather than in memory: Android may close the app behind the file
      * picker, and an empty file must not pass for a backup.
      *
-     * Answers true if the file read back is the same, false if it is not or
-     * cannot be read, and null if no place was chosen.
+     * Answers with an empty text if the file read back is the same, with what
+     * is wrong if not, and with null if no place was chosen.
      */
     private fun saveDocument(
         name: String,
@@ -93,6 +94,10 @@ class MainActivity : FlutterActivity() {
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType(mimeType)
             .putExtra(Intent.EXTRA_TITLE, name)
+            .addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
         try {
             waitingFile().writeBytes(bytes)
             pendingSave = result
@@ -121,7 +126,7 @@ class MainActivity : FlutterActivity() {
                 val output = contentResolver.openOutputStream(uri, "wt")
                     ?: throw java.io.IOException("No stream for $uri")
                 output.use { out -> file.inputStream().use { it.copyTo(out) } }
-                Result.success(isWritten(uri, file.readBytes()))
+                Result.success(problemWith(uri, file.readBytes()) ?: "")
             } catch (e: Throwable) {
                 Result.failure(e)
             }
@@ -136,17 +141,35 @@ class MainActivity : FlutterActivity() {
         }.start()
     }
 
-    /** Cloud apps may need a moment before they hand the file out again. */
-    private fun isWritten(uri: Uri, expected: ByteArray): Boolean {
+    /**
+     * Null if the file holds just [expected], otherwise what is wrong. Cloud
+     * apps may need a moment before they hand the file out again.
+     */
+    private fun problemWith(uri: Uri, expected: ByteArray): String? {
+        var problem = ""
         repeat(READ_BACK_TRIES) { attempt ->
             if (attempt > 0) Thread.sleep(READ_BACK_PAUSE_MS)
-            try {
-                if (read(uri).contentEquals(expected)) return true
-            } catch (_: Exception) {
-                // Not readable yet; the next try or the answer tells.
+            problem = try {
+                val found = readBack(uri)
+                if (found.contentEquals(expected)) return null
+                "${found.size} / ${expected.size} B"
+            } catch (e: Exception) {
+                e.toString()
             }
         }
-        return false
+        return problem
+    }
+
+    /**
+     * Some file pickers allow only writing to the new file. Opened for both,
+     * Android asks for no more than that.
+     */
+    private fun readBack(uri: Uri): ByteArray = try {
+        read(uri)
+    } catch (_: SecurityException) {
+        val file = contentResolver.openFileDescriptor(uri, "rw")
+            ?: throw java.io.IOException("No file for $uri")
+        file.use { FileInputStream(it.fileDescriptor).readBytes() }
     }
 
     @Deprecated("Still the way to get a result in a FlutterActivity")
