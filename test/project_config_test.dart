@@ -24,6 +24,18 @@ void main() {
     expect(gradle, isNot(contains('getByName("debug")')));
   });
 
+  test('the F-Droid recipe builds with the NDK the release uses', () {
+    final ndk = RegExp(r'ndkVersion = "(.+)"')
+        .firstMatch(File('android/app/build.gradle.kts').readAsStringSync())!
+        .group(1);
+    final recipe = File('fdroid/com.chrbayer.feverlog.yml').readAsStringSync();
+    final named = RegExp(r'^    ndk: (.+)$', multiLine: true)
+        .allMatches(recipe)
+        .map((m) => m.group(1))
+        .toList();
+    expect(named, [ndk, ndk, ndk]);
+  });
+
   test('both languages have the same texts', () {
     Set<String> keys(String language) =>
         (jsonDecode(File('lib/l10n/app_$language.arb').readAsStringSync())

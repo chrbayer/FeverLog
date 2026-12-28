@@ -1,0 +1,1 @@
+Technische Korrektur für F-Droid: alle nativen Bibliotheken werden mit derselben NDK-Version gebaut, damit F-Droid die App Byte für Byte nachbauen kann. Für dich ändert sich nichts.

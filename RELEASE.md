@@ -17,6 +17,8 @@ diesem Vergleich.
   löscht die Messwerte.
 * **`gh`** ist bei GitHub angemeldet (`gh auth status`).
 * **Das installierte Flutter** ist genau die Fassung aus `.flutter-version`.
+* **Das NDK aus `android/app/build.gradle.kts`** (`ndkVersion`) ist
+  installiert; das Skript nennt sonst den `sdkmanager`-Befehl.
 * **Das Projekt liegt unter `/home/chrbayer/FeverLog`.** Flutter schreibt den
   Projektpfad in die App, und die F-Droid-Recipe baut unter genau diesem Pfad.
 
@@ -122,6 +124,10 @@ der Aufnahme pflegt F-Droid die Recipe selbst.
 
 * **Flutter aktualisieren:** `.flutter-version` anpassen, prüfen und einmal
   `./build_android.sh` laufen lassen, dann erst veröffentlichen.
+* **NDK wechseln:** `ndkVersion` in `android/app/build.gradle.kts` und `ndk:`
+  in allen drei Blöcken der Recipe zusammen ändern; nach der Aufnahme die
+  Recipe bei F-Droid per Merge Request. Sonst nie, auch nicht, wenn Flutter
+  ein neueres vorschlägt.
 * **SQLite aktualisieren:** siehe `third_party/sqlite/README.md`.
 * **Ein Plugin mit nativem Code kommt dazu:** Beim ersten Release danach auf
   F-Droids Vergleich achten.

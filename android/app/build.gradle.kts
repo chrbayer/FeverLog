@@ -20,7 +20,11 @@ android {
     namespace = "com.chrbayer.feverlog"
     // flutter_local_notifications asks for at least 37.
     compileSdk = maxOf(flutter.compileSdkVersion, 37)
-    ndkVersion = flutter.ndkVersion
+    // Fixed, not flutter.ndkVersion: build_android.sh hands the same NDK to
+    // the SQLite build hook, which would otherwise take the newest installed
+    // one, and the F-Droid recipe names it too. One compiler for every native
+    // library on every machine, or the release and F-Droid's build differ.
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
         // java.time on old devices, for flutter_local_notifications

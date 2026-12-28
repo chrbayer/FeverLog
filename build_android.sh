@@ -82,6 +82,19 @@ if $GITHUB; then
     flutter pub get --enforce-lockfile
 fi
 
+# The NDK from build.gradle.kts for everything native. Gradle uses it for the
+# plugins; Flutter's build hooks (SQLite) take ANDROID_NDK_HOME, or else the
+# newest NDK installed, which F-Droid's build server does not have.
+NDK_VERSION=$(sed -n 's/^ *ndkVersion = "\(.*\)"/\1/p' android/app/build.gradle.kts)
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+export ANDROID_NDK_HOME="$SDK/ndk/$NDK_VERSION"
+[[ -d "$ANDROID_NDK_HOME" ]] \
+    || fail "NDK $NDK_VERSION fehlt. Installieren: sdkmanager 'ndk;$NDK_VERSION'"
+if $GITHUB; then
+    # A library a hook built with another NDK must not be reused.
+    rm -rf .dart_tool/hooks_runner
+fi
+
 OUT=build/app/outputs/flutter-apk
 if [[ $MODE == release ]]; then
     [[ -n "${FEVERLOG_KEYSTORE_PASS:-}" && -f "${FEVERLOG_KEYSTORE_PATH:-}" ]] \
@@ -118,7 +131,6 @@ done
 
 # A release signed with the debug key, or not at all, would be public before
 # anyone noticed. Without apksigner the check cannot happen, so stop.
-SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 APKSIGNER=$(find "$SDK/build-tools" -mindepth 2 -maxdepth 2 -name apksigner -type f 2>/dev/null | sort -V | tail -1 || true)
 [[ -n "$APKSIGNER" ]] || fail "apksigner nicht gefunden, die Signatur lässt sich nicht prüfen."
 for asset in "${ASSETS[@]}"; do

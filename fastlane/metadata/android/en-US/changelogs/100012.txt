@@ -1,0 +1,1 @@
+Technical fix for F-Droid: all native libraries are built with the same NDK version, so F-Droid can rebuild the app byte for byte. Nothing changes for you.

@@ -11,9 +11,9 @@ RepoType: git
 Repo: https://github.com/chrbayer/FeverLog.git
 
 Builds:
-  - versionName: 1.0.0
-    versionCode: 100001
-    commit: v1.0.0
+  - versionName: 1.0.1
+    versionCode: 100011
+    commit: v1.0.1
     sudo:
       - mkdir -p /home/chrbayer
       - chown -R vagrant /home/chrbayer
@@ -21,6 +21,7 @@ Builds:
     binary: https://github.com/chrbayer/FeverLog/releases/download/v%v/feverlog-%v-armeabi-v7a.apk
     srclibs:
       - flutter@stable
+    ndk: 28.2.13676358
     prebuild:
       - flutterVersion=$(cat .flutter-version)
       - '[[ $flutterVersion ]]'
@@ -47,9 +48,9 @@ Builds:
       - popd
       - mv $repo com.chrbayer.feverlog
 
-  - versionName: 1.0.0
-    versionCode: 100002
-    commit: v1.0.0
+  - versionName: 1.0.1
+    versionCode: 100012
+    commit: v1.0.1
     sudo:
       - mkdir -p /home/chrbayer
       - chown -R vagrant /home/chrbayer
@@ -57,6 +58,7 @@ Builds:
     binary: https://github.com/chrbayer/FeverLog/releases/download/v%v/feverlog-%v-arm64-v8a.apk
     srclibs:
       - flutter@stable
+    ndk: 28.2.13676358
     prebuild:
       - flutterVersion=$(cat .flutter-version)
       - '[[ $flutterVersion ]]'
@@ -83,9 +85,9 @@ Builds:
       - popd
       - mv $repo com.chrbayer.feverlog
 
-  - versionName: 1.0.0
-    versionCode: 100003
-    commit: v1.0.0
+  - versionName: 1.0.1
+    versionCode: 100013
+    commit: v1.0.1
     sudo:
       - mkdir -p /home/chrbayer
       - chown -R vagrant /home/chrbayer
@@ -93,6 +95,7 @@ Builds:
     binary: https://github.com/chrbayer/FeverLog/releases/download/v%v/feverlog-%v-x86_64.apk
     srclibs:
       - flutter@stable
+    ndk: 28.2.13676358
     prebuild:
       - flutterVersion=$(cat .flutter-version)
       - '[[ $flutterVersion ]]'
@@ -128,5 +131,5 @@ VercodeOperation:
   - 10 * %c + 2
   - 10 * %c + 3
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 1.0.0
-CurrentVersionCode: 100003
+CurrentVersion: 1.0.1
+CurrentVersionCode: 100013

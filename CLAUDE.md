@@ -93,6 +93,14 @@ einem Hash über die ungestrippte Bibliothek samt absoluter Pfade. Für die
 CMake-Builds der Plugins (`libdartjni.so`) schaltet `build.gradle.kts` sie
 ab, für SQLite `additional_flags` in `pubspec.yaml`.
 
+**Ein NDK für alles.** `ndkVersion` steht fest in `build.gradle.kts`, nicht
+`flutter.ndkVersion`. Gradle baut damit die Plugins; Flutters Build-Hooks
+(SQLite) nähmen sonst das neueste installierte NDK. So geschah es bei 1.0.0:
+`libsqlite3.so` kam aus NDK 30, `libdartjni.so` aus NDK 28, und F-Droids
+Server hätte beides mit 28 gebaut. `build_android.sh` setzt deshalb
+`ANDROID_NDK_HOME` auf genau diese Version, die Recipe nennt sie als `ndk:`,
+und `test/project_config_test.dart` hält die beiden gleich.
+
 **SQLite aus Quelltext.** `package:sqlite3` lädt sonst eine fertige
 Bibliothek von GitHub, und F-Droid nimmt keine vorgebauten Binärdateien.
 `hooks: user_defines: sqlite3: source: source` übersetzt stattdessen
