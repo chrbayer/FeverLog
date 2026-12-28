@@ -11,17 +11,17 @@ RepoType: git
 Repo: https://github.com/chrbayer/FeverLog.git
 
 Builds:
-  - versionName: 1.0.1
-    versionCode: 100011
-    commit: v1.0.1
+  - versionName: 1.0.2
+    versionCode: 100021
+    commit: v1.0.2
     sudo:
       - mkdir -p /home/chrbayer
       - chown -R vagrant /home/chrbayer
     output: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
-    binary: https://github.com/chrbayer/FeverLog/releases/download/v%v/feverlog-%v-armeabi-v7a.apk
+    binary: 
+      https://github.com/chrbayer/FeverLog/releases/download/v%v/feverlog-%v-armeabi-v7a.apk
     srclibs:
       - flutter@stable
-    ndk: 28.2.13676358
     prebuild:
       - flutterVersion=$(cat .flutter-version)
       - '[[ $flutterVersion ]]'
@@ -47,18 +47,19 @@ Builds:
         --dart-define=FEVERLOG_VERSION=$$VERSION$$
       - popd
       - mv $repo com.chrbayer.feverlog
+    ndk: 28.2.13676358
 
-  - versionName: 1.0.1
-    versionCode: 100012
-    commit: v1.0.1
+  - versionName: 1.0.2
+    versionCode: 100022
+    commit: v1.0.2
     sudo:
       - mkdir -p /home/chrbayer
       - chown -R vagrant /home/chrbayer
     output: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-    binary: https://github.com/chrbayer/FeverLog/releases/download/v%v/feverlog-%v-arm64-v8a.apk
+    binary: 
+      https://github.com/chrbayer/FeverLog/releases/download/v%v/feverlog-%v-arm64-v8a.apk
     srclibs:
       - flutter@stable
-    ndk: 28.2.13676358
     prebuild:
       - flutterVersion=$(cat .flutter-version)
       - '[[ $flutterVersion ]]'
@@ -84,18 +85,19 @@ Builds:
         --dart-define=FEVERLOG_VERSION=$$VERSION$$
       - popd
       - mv $repo com.chrbayer.feverlog
+    ndk: 28.2.13676358
 
-  - versionName: 1.0.1
-    versionCode: 100013
-    commit: v1.0.1
+  - versionName: 1.0.2
+    versionCode: 100023
+    commit: v1.0.2
     sudo:
       - mkdir -p /home/chrbayer
       - chown -R vagrant /home/chrbayer
     output: build/app/outputs/flutter-apk/app-x86_64-release.apk
-    binary: https://github.com/chrbayer/FeverLog/releases/download/v%v/feverlog-%v-x86_64.apk
+    binary: 
+      https://github.com/chrbayer/FeverLog/releases/download/v%v/feverlog-%v-x86_64.apk
     srclibs:
       - flutter@stable
-    ndk: 28.2.13676358
     prebuild:
       - flutterVersion=$(cat .flutter-version)
       - '[[ $flutterVersion ]]'
@@ -121,6 +123,7 @@ Builds:
         --dart-define=FEVERLOG_VERSION=$$VERSION$$
       - popd
       - mv $repo com.chrbayer.feverlog
+    ndk: 28.2.13676358
 
 AllowedAPKSigningKeys: 14b461a7b0b267a987205a87ae568c3ab6ffee426296d3edc5ccb2063f5e427c
 
@@ -131,5 +134,5 @@ VercodeOperation:
   - 10 * %c + 2
   - 10 * %c + 3
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 1.0.1
-CurrentVersionCode: 100013
+CurrentVersion: 1.0.2
+CurrentVersionCode: 100023

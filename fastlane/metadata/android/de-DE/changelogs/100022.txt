@@ -1,0 +1,1 @@
+Technische Korrektur für F-Droid: Eine Voreinstellung von Flutter steht jetzt fest im Projekt, damit F-Droid die App Byte für Byte nachbauen kann. Für dich ändert sich nichts.

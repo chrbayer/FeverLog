@@ -71,7 +71,7 @@ flutter test
 ## Veröffentlichen für F-Droid
 
 Die Schritte stehen in `RELEASE.md`, hier steht, warum sie so sind. Vorbild ist
-`mt`.
+`mt`; vor Änderungen am Release dort nachsehen, was seither dazukam.
 
 `./build_android.sh --github` baut das APK für alle und drei APKs nach
 Prozessorart und legt sie als GitHub-Release `v<Version>` ab. F-Droid baut die
@@ -100,6 +100,11 @@ ab, für SQLite `additional_flags` in `pubspec.yaml`.
 Server hätte beides mit 28 gebaut. `build_android.sh` setzt deshalb
 `ANDROID_NDK_HOME` auf genau diese Version, die Recipe nennt sie als `ndk:`,
 und `test/project_config_test.dart` hält die beiden gleich.
+
+**`EnableHcpp` steht fest im Manifest** (`false`, seit 1.0.2, wie in `mt`).
+Fehlt der Eintrag, entscheidet Flutter nach seinem Kanal: auf `stable` aus,
+ohne erkannten Kanal an, und F-Droid checkt die Version ohne Branch aus. Das
+war bei 1.0.1 die einzige Abweichung.
 
 **SQLite aus Quelltext.** `package:sqlite3` lädt sonst eine fertige
 Bibliothek von GitHub, und F-Droid nimmt keine vorgebauten Binärdateien.

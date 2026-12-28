@@ -24,6 +24,15 @@ void main() {
     expect(gradle, isNot(contains('getByName("debug")')));
   });
 
+  test('the manifest fixes EnableHcpp instead of leaving it to Flutter', () {
+    // Otherwise it depends on Flutter's channel, and F-Droid has none.
+    expect(
+        File('android/app/src/main/AndroidManifest.xml').readAsStringSync(),
+        matches(RegExp(r'<meta-data\s+'
+            r'android:name="io\.flutter\.embedding\.android\.EnableHcpp"\s+'
+            r'android:value="false"\s*/>')));
+  });
+
   test('the F-Droid recipe builds with the NDK the release uses', () {
     final ndk = RegExp(r'ndkVersion = "(.+)"')
         .firstMatch(File('android/app/build.gradle.kts').readAsStringSync())!
