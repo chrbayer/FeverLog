@@ -61,6 +61,9 @@ class AnalysisTab extends ConsumerWidget {
             when period.contains(at) && (dayTime?.contains(at) ?? true))
           m,
     ];
+    final byOldClock = dayTime != null &&
+        matching.any((m) => dayTime.byOldClock(
+            DateTime.fromMillisecondsSinceEpoch(m.measuredAtMs)));
     final points = <FeverPoint>[
       for (final m in matching.reversed)
         (
@@ -102,6 +105,11 @@ class AnalysisTab extends ConsumerWidget {
               ),
             ),
           ),
+          if (byOldClock)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Text(l10n.oldClockNote, style: text.bodySmall),
+            ),
           if (preferences.correctionEnabled)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),

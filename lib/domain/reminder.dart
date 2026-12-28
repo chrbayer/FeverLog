@@ -118,11 +118,11 @@ class ReminderConfig {
         final at = _afterQuiet(
           lastMeasurement.add(Duration(hours: intervalHours)),
         );
-        return [if (at.isAfter(now)) (at: at, daily: false)];
+        return [if (at.isAfter(now)) (at: at, dailyMinute: null)];
       case ReminderMode.fixedTimes:
         return [
           for (final minute in times)
-            (at: _nextFixed(minute, lastMeasurement, now), daily: true),
+            (at: _nextFixed(minute, lastMeasurement, now), dailyMinute: minute),
         ]..sort((a, b) => a.at.compareTo(b.at));
     }
   }
@@ -186,10 +186,14 @@ class ReminderConfig {
   }
 }
 
-typedef PlannedReminder = ({DateTime at, bool daily});
+/// [dailyMinute] is the time of day a fixed reminder repeats at, null for one
+/// that comes once. [at] can differ from it: on the night the clocks go
+/// forward, 2:30 does not exist and becomes 3:30.
+typedef PlannedReminder = ({DateTime at, int? dailyMinute});
 
 enum AlarmRepeat { once, daily, weekly }
 
+/// Of a repeating alarm only the time of day and the weekday of [at] count.
 typedef Alarm = ({DateTime at, AlarmRepeat repeat});
 
 /// The alarms that make up [reminder].
@@ -200,13 +204,31 @@ typedef Alarm = ({DateTime at, AlarmRepeat repeat});
 /// then a reading or a start of the app has planned it all anew.
 List<Alarm> alarmsFor(PlannedReminder reminder, DateTime now) {
   final at = reminder.at;
-  if (!reminder.daily) return [(at: at, repeat: AlarmRepeat.once)];
-  DateTime later(int days) =>
-      DateTime(at.year, at.month, at.day + days, at.hour, at.minute);
-  if (!later(-1).isAfter(now)) return [(at: at, repeat: AlarmRepeat.daily)];
+  final minute = reminder.dailyMinute;
+  if (minute == null) return [(at: at, repeat: AlarmRepeat.once)];
+  DateTime later(int days) => DateTime(
+    at.year,
+    at.month,
+    at.day + days,
+    minute ~/ 60,
+    minute % 60,
+  );
+  // A repeating alarm must not take over the hour the clocks were moved by
+  // on its first day, so it starts from the same weekday a week or two on.
+  DateTime pattern(int days) {
+    for (var week = 0; week < 3; week++) {
+      final day = later(days + 7 * week);
+      if (day.hour * 60 + day.minute == minute) return day;
+    }
+    return later(days);
+  }
+
+  if (!later(-1).isAfter(now)) {
+    return [(at: pattern(0), repeat: AlarmRepeat.daily)];
+  }
   return [
     for (var day = 0; day < 6; day++)
-      (at: later(day), repeat: AlarmRepeat.weekly),
+      (at: pattern(day), repeat: AlarmRepeat.weekly),
     (at: later(6), repeat: AlarmRepeat.once),
   ];
 }

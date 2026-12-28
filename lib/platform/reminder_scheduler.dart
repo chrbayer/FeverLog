@@ -156,7 +156,11 @@ class ReminderScheduler {
           title: l10n.reminderTitle,
           body: profile.name,
           payload: '${profile.id}',
-          scheduledDate: tz.TZDateTime.from(alarm.at, location),
+          // The plugin passes on a local time without its offset. When the
+          // clocks go back an hour comes twice, and a single alarm in it
+          // would go off an hour early; in UTC it is always clear.
+          scheduledDate: tz.TZDateTime.from(
+              alarm.at, alarm.repeat == AlarmRepeat.once ? tz.UTC : location),
           notificationDetails: details,
           androidScheduleMode: mode,
           matchDateTimeComponents: switch (alarm.repeat) {

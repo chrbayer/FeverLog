@@ -234,6 +234,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backupExport => 'Sicherung erstellen';
 
   @override
+  String get fileSave => 'Als Datei speichern';
+
+  @override
+  String get fileShare => 'Teilen …';
+
+  @override
+  String get fileSaved => 'Datei gespeichert';
+
+  @override
   String get backupNever => 'Noch nie gesichert';
 
   @override
@@ -470,6 +479,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get oldClockNote =>
+      'In der Woche nach der Zeitumstellung zählt auch die alte Uhrzeit.';
+
+  @override
   String dayTimeTolerance(int minutes) {
     return '± $minutes min';
   }
@@ -568,7 +581,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get correctionNone => 'Keine Schätzung, solange hier 0,0 steht';
 
   @override
-  String get reportShare => 'Als PDF teilen';
+  String get reportShare => 'Als PDF ausgeben';
 
   @override
   String get reportTitle => 'Fieberprotokoll';

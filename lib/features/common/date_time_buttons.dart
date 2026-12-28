@@ -25,6 +25,9 @@ class DateTimeButtons extends StatelessWidget {
       lastDate: now,
     );
     if (picked == null || !context.mounted) return;
+    // Unchanged stays the very same moment, also in the hour that comes twice
+    // when the clocks go back.
+    if (DateUtils.isSameDay(picked, value)) return onChanged(value);
     onChanged(DateTime(
         picked.year, picked.month, picked.day, value.hour, value.minute));
   }
@@ -33,6 +36,7 @@ class DateTimeButtons extends StatelessWidget {
     final picked = await showTimePicker(
         context: context, initialTime: TimeOfDay.fromDateTime(value));
     if (picked == null || !context.mounted) return;
+    if (picked == TimeOfDay.fromDateTime(value)) return onChanged(value);
     onChanged(DateTime(
         value.year, value.month, value.day, picked.hour, picked.minute));
   }

@@ -11,9 +11,9 @@ RepoType: git
 Repo: https://github.com/chrbayer/FeverLog.git
 
 Builds:
-  - versionName: 1.0.2
-    versionCode: 100021
-    commit: v1.0.2
+  - versionName: 1.0.3
+    versionCode: 100031
+    commit: v1.0.3
     sudo:
       - mkdir -p /home/chrbayer
       - chown -R vagrant /home/chrbayer
@@ -49,9 +49,9 @@ Builds:
       - mv $repo com.chrbayer.feverlog
     ndk: 28.2.13676358
 
-  - versionName: 1.0.2
-    versionCode: 100022
-    commit: v1.0.2
+  - versionName: 1.0.3
+    versionCode: 100032
+    commit: v1.0.3
     sudo:
       - mkdir -p /home/chrbayer
       - chown -R vagrant /home/chrbayer
@@ -87,9 +87,9 @@ Builds:
       - mv $repo com.chrbayer.feverlog
     ndk: 28.2.13676358
 
-  - versionName: 1.0.2
-    versionCode: 100023
-    commit: v1.0.2
+  - versionName: 1.0.3
+    versionCode: 100033
+    commit: v1.0.3
     sudo:
       - mkdir -p /home/chrbayer
       - chown -R vagrant /home/chrbayer
@@ -134,5 +134,5 @@ VercodeOperation:
   - 10 * %c + 2
   - 10 * %c + 3
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 1.0.2
-CurrentVersionCode: 100023
+CurrentVersion: 1.0.3
+CurrentVersionCode: 100033

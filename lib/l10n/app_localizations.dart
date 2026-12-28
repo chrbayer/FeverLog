@@ -491,6 +491,24 @@ abstract class AppLocalizations {
   /// **'Sicherung erstellen'**
   String get backupExport;
 
+  /// No description provided for @fileSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Datei speichern'**
+  String get fileSave;
+
+  /// No description provided for @fileShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilen …'**
+  String get fileShare;
+
+  /// No description provided for @fileSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei gespeichert'**
+  String get fileSaved;
+
   /// No description provided for @backupNever.
   ///
   /// In de, this message translates to:
@@ -881,6 +899,12 @@ abstract class AppLocalizations {
   /// **'gegen {time}'**
   String dayTimeAround(String time);
 
+  /// No description provided for @oldClockNote.
+  ///
+  /// In de, this message translates to:
+  /// **'In der Woche nach der Zeitumstellung zählt auch die alte Uhrzeit.'**
+  String get oldClockNote;
+
   /// How far from that time still counts
   ///
   /// In de, this message translates to:
@@ -1040,7 +1064,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportShare.
   ///
   /// In de, this message translates to:
-  /// **'Als PDF teilen'**
+  /// **'Als PDF ausgeben'**
   String get reportShare;
 
   /// No description provided for @reportTitle.

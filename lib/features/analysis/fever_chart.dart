@@ -9,7 +9,8 @@ import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
 /// Temperature over [period]; medications are dashed vertical lines. The x
-/// axis counts minutes from the start of the period.
+/// axis counts minutes from the start of the period; its labels are placed
+/// here, because the chart only knows even steps from the start.
 class FeverChart extends StatelessWidget {
   final Period period;
 
@@ -41,6 +42,10 @@ class FeverChart extends StatelessWidget {
     final high = values.reduce((a, b) => a > b ? a : b);
     final axis = temperatureAxis(values, unit);
     final maxX = _x(period.to);
+    final scaler = MediaQuery.textScalerOf(context);
+    final left = scaler.scale(32);
+    final labelWidth =
+        scaler.scale(period.axisLabel == AxisLabel.dateTime ? 76 : 40);
     final axisFormat = switch (period.axisLabel) {
       AxisLabel.time => DateFormat.Hm(l10n.localeName),
       AxisLabel.dateTime => DateFormat.Md(l10n.localeName).add_Hm(),
@@ -51,7 +56,8 @@ class FeverChart extends StatelessWidget {
       label: l10n.chartLabel(points.length, l10n.temperatureText(low, unit),
           l10n.temperatureText(high, unit)),
       child: ExcludeSemantics(
-        child: LineChart(LineChartData(
+        child: Column(children: [
+          Expanded(child: LineChart(LineChartData(
           minX: 0,
           maxX: maxX,
           minY: axis.min,
@@ -69,30 +75,14 @@ class FeverChart extends StatelessWidget {
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                reservedSize: MediaQuery.textScalerOf(context).scale(32),
+                reservedSize: left,
                 interval: axis.step,
                 maxIncluded: unit == TemperatureUnit.celsius,
                 getTitlesWidget: (value, _) =>
                     Text('${value.round()}°', style: labels),
               ),
             ),
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: MediaQuery.textScalerOf(context).scale(24),
-                interval: maxX / 4,
-                minIncluded: false,
-                maxIncluded: false,
-                getTitlesWidget: (value, _) => Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    axisFormat.format(period.from
-                        .add(Duration(minutes: value.round()))),
-                    style: labels,
-                  ),
-                ),
-              ),
-            ),
+            bottomTitles: const AxisTitles(),
           ),
           extraLinesData: ExtraLinesData(
             horizontalLines: [
@@ -149,7 +139,31 @@ class FeverChart extends StatelessWidget {
               ),
             ),
           ],
-        )),
+        ))),
+          SizedBox(
+            height: scaler.scale(24),
+            child: LayoutBuilder(builder: (context, size) {
+              final plot = size.maxWidth - left;
+              final ticks =
+                  period.axisTicks((plot / labelWidth).floor().clamp(1, 8));
+              return Stack(clipBehavior: Clip.none, children: [
+                for (final at in ticks)
+                  // The screen leaves 16 beside the chart; no label is cut.
+                  if (plot * _x(at) / maxX + labelWidth / 2 <= plot + 12)
+                  Positioned(
+                    top: 6,
+                    left: left + plot * _x(at) / maxX - labelWidth / 2,
+                    width: labelWidth,
+                    child: Text(axisFormat.format(at),
+                        style: labels,
+                        maxLines: 1,
+                        softWrap: false,
+                        textAlign: TextAlign.center),
+                  ),
+              ]);
+            }),
+          ),
+        ]),
       ),
     );
   }

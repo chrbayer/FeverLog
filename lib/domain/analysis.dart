@@ -10,10 +10,45 @@ class Period {
   /// What the labels on a time axis over this period show: times within a
   /// day, then date and time while dates alone would repeat, then dates.
   AxisLabel get axisLabel => switch (to.difference(from)) {
-    <= const Duration(hours: 24) => AxisLabel.time,
+    // By the calendar: a day has 25 hours when the clocks go back.
+    _ when !to.isAfter(_dayAfterFrom) => AxisLabel.time,
     <= const Duration(days: 4) => AxisLabel.dateTime,
     _ => AxisLabel.date,
   };
+
+  DateTime get _dayAfterFrom => DateTime(from.year, from.month, from.day + 1,
+      from.hour, from.minute, from.second, from.millisecond, from.microsecond);
+
+  /// Where the time axis gets its labels: at round times by the clock, or at
+  /// midnight, evenly spaced and at most [max] of them.
+  List<DateTime> axisTicks(int max) {
+    final minutes = to.difference(from).inMinutes;
+    for (final step in const [1, 5, 10, 15, 30, 60, 120, 180, 360, 720]) {
+      if (minutes ~/ step > max + 1) continue;
+      final ticks = [
+        for (var day = 0; !_midnight(day).isAfter(to); day++)
+          for (var minute = 0; minute < 24 * 60; minute += step)
+            if (_at(day, minute) case final at
+                // Not the hour that is missing when the clocks go forward.
+                when at.hour * 60 + at.minute == minute && _inside(at))
+              at,
+      ];
+      if (ticks.length <= max) return ticks;
+    }
+    for (var step = 1; ; step++) {
+      final ticks = [
+        for (var day = 1; _inside(_midnight(day)); day += step) _midnight(day),
+      ];
+      if (ticks.length <= max) return ticks;
+    }
+  }
+
+  DateTime _at(int day, int minute) => DateTime(
+      from.year, from.month, from.day + day, minute ~/ 60, minute % 60);
+
+  DateTime _midnight(int day) => _at(day, 0);
+
+  bool _inside(DateTime at) => at.isAfter(from) && at.isBefore(to);
 
   bool contains(DateTime at) => !at.isBefore(from) && !at.isAfter(to);
 
@@ -73,7 +108,24 @@ class DayTimeFilter {
   static const tolerances = [30, 60, 120];
   static const _minutesPerDay = 24 * 60;
 
-  bool contains(DateTime at) {
+  bool contains(DateTime at) => _near(at) || byOldClock(at);
+
+  /// Whether [at] is only near this time by the clock as it was before a
+  /// change to or from summer time. The body takes days to follow, and so do
+  /// habits: for a week after the change the old time counts as well.
+  bool byOldClock(DateTime at) {
+    if (_near(at)) return false;
+    final before =
+        DateTime(at.year, at.month, at.day - 7, at.hour, at.minute);
+    final change = before.timeZoneOffset - at.timeZoneOffset;
+    if (change == Duration.zero) return false;
+    // In UTC, so that this is plain arithmetic on the clock's hands.
+    return _near(DateTime.utc(
+            at.year, at.month, at.day, at.hour, at.minute)
+        .add(change));
+  }
+
+  bool _near(DateTime at) {
     final distance = (at.hour * 60 + at.minute - minuteOfDay).abs();
     // The short way round: 23:30 and 00:30 are an hour apart.
     final around = _minutesPerDay - distance;

@@ -234,6 +234,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupExport => 'Create backup';
 
   @override
+  String get fileSave => 'Save to file';
+
+  @override
+  String get fileShare => 'Share …';
+
+  @override
+  String get fileSaved => 'File saved';
+
+  @override
   String get backupNever => 'Never backed up';
 
   @override
@@ -469,6 +478,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get oldClockNote =>
+      'In the week after the clocks change, the old time counts as well.';
+
+  @override
   String dayTimeTolerance(int minutes) {
     return '± $minutes min';
   }
@@ -566,7 +579,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get correctionNone => 'No estimate while this is 0.0';
 
   @override
-  String get reportShare => 'Share as PDF';
+  String get reportShare => 'Export as PDF';
 
   @override
   String get reportTitle => 'Fever report';

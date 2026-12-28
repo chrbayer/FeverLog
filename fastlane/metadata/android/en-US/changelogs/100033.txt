@@ -1,0 +1,4 @@
+- Backup and PDF report can be saved to a file directly, without any other app.
+- The days below the chart are evenly spaced and placed exactly at midnight.
+- Reminders come at the right time in the night the clocks change, too.
+- Time-of-day filter: in the week after the clocks change, the old time counts as well.

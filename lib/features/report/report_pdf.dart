@@ -139,6 +139,11 @@ Future<Uint8List> buildReport(
         pw.Text('${l10n.statCount} '
             '${l10n.dayTimeAround(l10n.minuteText(filter.minuteOfDay))} '
             '(${l10n.dayTimeTolerance(filter.toleranceMinutes)})'),
+      if (data.dayTime case final filter?
+          when data.measurements
+              .any((m) => filter.byOldClock(_time(m.measuredAtMs))))
+        pw.Text(l10n.oldClockNote,
+            style: const pw.TextStyle(fontSize: 8, color: _grey)),
       pw.SizedBox(height: 16),
       _chart(data, points, l10n),
       if (hasEstimates)
@@ -329,15 +334,16 @@ pw.Widget _chart(
             left: 0,
             bottom: yOf(tick) - 4,
             child: pw.Text('${tick.round()}°', style: small)),
-      for (var i = 1; i < 4; i++)
+      for (final at in data.period.axisTicks(7))
+        // None that the edge of the page would cut off.
+        if (x(at) + 26 <= width)
         pw.Positioned(
-          left: left + plotWidth * i / 4 - 30,
+          left: x(at) - 30,
           bottom: 0,
           child: pw.SizedBox(
             width: 60,
             child: pw.Text(
-                format.format(data.period.from
-                    .add(Duration(milliseconds: totalMs * i ~/ 4))),
+                format.format(at),
                 textAlign: pw.TextAlign.center,
                 style: small),
           ),

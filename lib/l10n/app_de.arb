@@ -131,6 +131,9 @@
   },
   "backup": "Sicherung",
   "backupExport": "Sicherung erstellen",
+  "fileSave": "Als Datei speichern",
+  "fileShare": "Teilen …",
+  "fileSaved": "Datei gespeichert",
   "backupNever": "Noch nie gesichert",
   "backupLast": "Zuletzt: {date}",
   "@backupLast": {
@@ -285,6 +288,7 @@
   },
   "dayTimeFilter": "Uhrzeit …",
   "dayTimeAround": "gegen {time}",
+  "oldClockNote": "In der Woche nach der Zeitumstellung zählt auch die alte Uhrzeit.",
   "dayTimeTolerance": "± {minutes} min",
   "@dayTimeAround": {
     "description": "Active filter for readings near a time of day",
@@ -359,7 +363,7 @@
   "xiaomiAutostart": "Autostart öffnen",
   "xiaomiBattery": "App-Einstellungen (Akku)",
   "correctionNone": "Keine Schätzung, solange hier 0,0 steht",
-  "reportShare": "Als PDF teilen",
+  "reportShare": "Als PDF ausgeben",
   "reportTitle": "Fieberprotokoll",
   "reportFailed": "Der Report konnte nicht erstellt werden.",
   "reportBorn": "geb. {date}",

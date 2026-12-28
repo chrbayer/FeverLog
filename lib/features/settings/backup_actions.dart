@@ -8,9 +8,9 @@ import '../../data/backup_crypto.dart';
 import '../../data/repositories/backup_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../platform/open_document.dart';
-import '../../platform/share_file.dart';
 import '../../providers.dart';
 import '../common/busy.dart';
+import '../common/deliver_file.dart';
 import 'backup_dialogs.dart';
 
 class BackupActions {
@@ -34,9 +34,10 @@ class BackupActions {
         return password == null ? json : encryptBackup(json, password);
       });
       final stamp = DateFormat('yyyy-MM-dd-HHmm', 'en').format(now);
-      final shared = await shareFile(
-          'feverlog-$stamp.json', 'application/json', utf8.encode(text));
-      if (shared) await settings.setLastBackup(now);
+      if (!context.mounted) return;
+      final done = await deliverFile(context, 'feverlog-$stamp.json',
+          'application/json', utf8.encode(text));
+      if (done) await settings.setLastBackup(now);
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.backupFailed)));
     }

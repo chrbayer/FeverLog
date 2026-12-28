@@ -34,6 +34,12 @@ wird immer der abgelesene Wert; die Korrektur wird nur zur Anzeige berechnet.
 Episoden sind Zeiträume: Messungen und Medikamente gehören über ihre Uhrzeit
 dazu, nicht über eine Spalte. Episoden eines Profils überschneiden sich nicht.
 
+**Zeitumstellung.** Feste Erinnerungen folgen der Uhr (8 Uhr bleibt 8 Uhr),
+„nach n Stunden“ zählt echte Stunden. Das Uhrzeitband nimmt eine Woche lang
+auch die alte Uhrzeit (`DayTimeFilter.byOldClock`). Mit Kalendertagen rechnen,
+nie mit 24 Stunden. `test/domain/clock_change_test.dart` prüft das nur in
+`TZ=Europe/Berlin`, sonst wird es übersprungen.
+
 ## Sprache und Schichten
 
 - Oberfläche und Dokumentation deutsch, Code, Kommentare und Commits englisch.

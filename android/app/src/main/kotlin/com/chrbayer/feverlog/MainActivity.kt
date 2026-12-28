@@ -10,11 +10,13 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.util.TimeZone
 
 /** What Dart cannot find out or open by itself. */
 class MainActivity : FlutterActivity() {
     private var pendingOpen: MethodChannel.Result? = null
+    private var pendingSave: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -34,6 +36,12 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "openDocument" -> openDocument(result)
+                    "saveDocument" -> saveDocument(
+                        call.argument<String>("name")!!,
+                        call.argument<String>("mimeType")!!,
+                        call.argument<ByteArray>("bytes")!!,
+                        result,
+                    )
                     else -> result.notImplemented()
                 }
             }
@@ -63,8 +71,74 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /**
+     * Lets the user choose where to keep a file. The contents wait in the
+     * cache rather than in memory: Android may close the app behind the file
+     * picker, and an empty file must not pass for a backup.
+     */
+    private fun saveDocument(
+        name: String,
+        mimeType: String,
+        bytes: ByteArray,
+        result: MethodChannel.Result,
+    ) {
+        if (pendingSave != null) {
+            result.error("busy", "A file is already being saved", null)
+            return
+        }
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(mimeType)
+            .putExtra(Intent.EXTRA_TITLE, name)
+        try {
+            waitingFile().writeBytes(bytes)
+            pendingSave = result
+            startActivityForResult(intent, SAVE_DOCUMENT)
+        } catch (e: Exception) {
+            pendingSave = null
+            waitingFile().delete()
+            result.error("unavailable", e.toString(), null)
+        }
+    }
+
+    private fun waitingFile() = File(cacheDir, "waiting-to-be-saved")
+
+    /** [pendingSave] is missing if the app was closed in the meantime. */
+    private fun onSaveResult(uri: Uri?) {
+        val result = pendingSave
+        val file = waitingFile()
+        if (uri == null) {
+            pendingSave = null
+            file.delete()
+            result?.success(false)
+            return
+        }
+        Thread {
+            val outcome = try {
+                val output = contentResolver.openOutputStream(uri, "wt")
+                    ?: throw java.io.IOException("No stream for $uri")
+                output.use { out -> file.inputStream().use { it.copyTo(out) } }
+                Result.success(true)
+            } catch (e: Throwable) {
+                Result.failure(e)
+            }
+            file.delete()
+            runOnUiThread {
+                pendingSave = null
+                outcome.fold(
+                    { result?.success(it) },
+                    { result?.error("write", it.toString(), null) },
+                )
+            }
+        }.start()
+    }
+
     @Deprecated("Still the way to get a result in a FlutterActivity")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == SAVE_DOCUMENT) {
+            onSaveResult(data?.data.takeIf { resultCode == Activity.RESULT_OK })
+            return
+        }
         if (requestCode != OPEN_DOCUMENT) {
             super.onActivityResult(requestCode, resultCode, data)
             return
@@ -138,6 +212,7 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val OPEN_DOCUMENT = 4711
+        const val SAVE_DOCUMENT = 4712
 
         /** Years of readings are a few megabytes; more is no backup. */
         const val MAX_DOCUMENT_BYTES = 64 * 1024 * 1024
