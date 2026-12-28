@@ -133,7 +133,10 @@
   "backupExport": "Sicherung erstellen",
   "fileSave": "Als Datei speichern",
   "fileShare": "Teilen …",
-  "fileSaved": "Datei gespeichert",
+  "fileSaved": "Datei gespeichert und geprüft",
+  "fileUnconfirmed": "Die Datei ließ sich nicht prüfen. Bitte sieh nach, ob sie vollständig ist.",
+  "fileSharedUnchecked": "Ob die Datei in der anderen App vollständig ankommt, kann FeverLog nicht prüfen. Sicherer ist „Als Datei speichern“.",
+  "backupEmpty": "Die Datei ist leer (0 Byte). Es wurde nichts geändert.",
   "backupNever": "Noch nie gesichert",
   "backupLast": "Zuletzt: {date}",
   "@backupLast": {

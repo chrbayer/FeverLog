@@ -18,7 +18,7 @@ Widget _app(Widget home) => MaterialApp(
 void main() {
   testWidgets('a file can be saved without any other app', (tester) async {
     final calls = <MethodCall>[];
-    var answer = true;
+    bool? answer = true;
     const channel = MethodChannel('com.chrbayer.feverlog/system');
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel,
         (call) async {
@@ -48,19 +48,28 @@ void main() {
     expect(calls.single.method, 'saveDocument');
     expect(calls.single.arguments,
         {'name': 'a.json', 'mimeType': 'application/json', 'bytes': [1, 2]});
-    expect(find.text('File saved'), findsOneWidget);
+    expect(find.text('File saved and checked'), findsOneWidget);
 
     // Leaving the file picker is no backup.
+    answer = null;
+    await save();
+    expect(done, isFalse);
+
+    // Nor is a file that does not read back as it was written.
     answer = false;
     await save();
     expect(done, isFalse);
+    ScaffoldMessenger.of(tester.element(find.text('go')))
+        .removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('could not be checked'), findsOneWidget);
 
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     expect(done, isFalse);
-    expect(calls.length, 2);
+    expect(calls.length, 3);
   });
 
   for (final scale in [1.0, 2.0]) {

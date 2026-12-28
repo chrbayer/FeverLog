@@ -75,6 +75,9 @@ class MainActivity : FlutterActivity() {
      * Lets the user choose where to keep a file. The contents wait in the
      * cache rather than in memory: Android may close the app behind the file
      * picker, and an empty file must not pass for a backup.
+     *
+     * Answers true if the file read back is the same, false if it is not or
+     * cannot be read, and null if no place was chosen.
      */
     private fun saveDocument(
         name: String,
@@ -110,7 +113,7 @@ class MainActivity : FlutterActivity() {
         if (uri == null) {
             pendingSave = null
             file.delete()
-            result?.success(false)
+            result?.success(null)
             return
         }
         Thread {
@@ -118,7 +121,7 @@ class MainActivity : FlutterActivity() {
                 val output = contentResolver.openOutputStream(uri, "wt")
                     ?: throw java.io.IOException("No stream for $uri")
                 output.use { out -> file.inputStream().use { it.copyTo(out) } }
-                Result.success(true)
+                Result.success(isWritten(uri, file.readBytes()))
             } catch (e: Throwable) {
                 Result.failure(e)
             }
@@ -131,6 +134,19 @@ class MainActivity : FlutterActivity() {
                 )
             }
         }.start()
+    }
+
+    /** Cloud apps may need a moment before they hand the file out again. */
+    private fun isWritten(uri: Uri, expected: ByteArray): Boolean {
+        repeat(READ_BACK_TRIES) { attempt ->
+            if (attempt > 0) Thread.sleep(READ_BACK_PAUSE_MS)
+            try {
+                if (read(uri).contentEquals(expected)) return true
+            } catch (_: Exception) {
+                // Not readable yet; the next try or the answer tells.
+            }
+        }
+        return false
     }
 
     @Deprecated("Still the way to get a result in a FlutterActivity")
@@ -213,6 +229,8 @@ class MainActivity : FlutterActivity() {
     private companion object {
         const val OPEN_DOCUMENT = 4711
         const val SAVE_DOCUMENT = 4712
+        const val READ_BACK_TRIES = 6
+        const val READ_BACK_PAUSE_MS = 500L
 
         /** Years of readings are a few megabytes; more is no backup. */
         const val MAX_DOCUMENT_BYTES = 64 * 1024 * 1024

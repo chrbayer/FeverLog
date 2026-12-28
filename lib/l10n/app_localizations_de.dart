@@ -240,7 +240,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fileShare => 'Teilen …';
 
   @override
-  String get fileSaved => 'Datei gespeichert';
+  String get fileSaved => 'Datei gespeichert und geprüft';
+
+  @override
+  String get fileUnconfirmed =>
+      'Die Datei ließ sich nicht prüfen. Bitte sieh nach, ob sie vollständig ist.';
+
+  @override
+  String get fileSharedUnchecked =>
+      'Ob die Datei in der anderen App vollständig ankommt, kann FeverLog nicht prüfen. Sicherer ist „Als Datei speichern“.';
+
+  @override
+  String get backupEmpty =>
+      'Die Datei ist leer (0 Byte). Es wurde nichts geändert.';
 
   @override
   String get backupNever => 'Noch nie gesichert';

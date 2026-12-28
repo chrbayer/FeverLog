@@ -240,7 +240,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fileShare => 'Share …';
 
   @override
-  String get fileSaved => 'File saved';
+  String get fileSaved => 'File saved and checked';
+
+  @override
+  String get fileUnconfirmed =>
+      'The file could not be checked. Please make sure that it is complete.';
+
+  @override
+  String get fileSharedUnchecked =>
+      'FeverLog cannot check whether the file arrives complete in the other app. “Save to file” is safer.';
+
+  @override
+  String get backupEmpty => 'The file is empty (0 bytes). Nothing was changed.';
 
   @override
   String get backupNever => 'Never backed up';

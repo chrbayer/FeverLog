@@ -506,8 +506,26 @@ abstract class AppLocalizations {
   /// No description provided for @fileSaved.
   ///
   /// In de, this message translates to:
-  /// **'Datei gespeichert'**
+  /// **'Datei gespeichert und geprüft'**
   String get fileSaved;
+
+  /// No description provided for @fileUnconfirmed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei ließ sich nicht prüfen. Bitte sieh nach, ob sie vollständig ist.'**
+  String get fileUnconfirmed;
+
+  /// No description provided for @fileSharedUnchecked.
+  ///
+  /// In de, this message translates to:
+  /// **'Ob die Datei in der anderen App vollständig ankommt, kann FeverLog nicht prüfen. Sicherer ist „Als Datei speichern“.'**
+  String get fileSharedUnchecked;
+
+  /// No description provided for @backupEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei ist leer (0 Byte). Es wurde nichts geändert.'**
+  String get backupEmpty;
 
   /// No description provided for @backupNever.
   ///

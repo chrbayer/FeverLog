@@ -23,6 +23,10 @@ Das ist die wichtigste Regel. Auf dem Telefon liegen echte Daten.
 
 ## Verschlüsselte Sicherung
 
+Als gesichert (`lastBackupAt`) gilt nur, was gespeichert, zurückgelesen und
+gleich ist. Beim Teilen weiß die App nicht, was ankommt: Aus 1.0.2 lag in
+Nextcloud eine Datei mit 0 Byte.
+
 `data/backup_crypto.dart`: AES-256-GCM, Schlüssel per Argon2id aus dem
 Passwort, Parameter stehen in der Datei. Das Format nie so ändern, dass
 Älteres nicht mehr lesbar ist; dafür gibt es `version`.

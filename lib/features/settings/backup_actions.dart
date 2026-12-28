@@ -36,7 +36,8 @@ class BackupActions {
       final stamp = DateFormat('yyyy-MM-dd-HHmm', 'en').format(now);
       if (!context.mounted) return;
       final done = await deliverFile(context, 'feverlog-$stamp.json',
-          'application/json', utf8.encode(text));
+          'application/json', utf8.encode(text),
+          warnWhenShared: true);
       if (done) await settings.setLastBackup(now);
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.backupFailed)));
@@ -67,6 +68,10 @@ class BackupActions {
     try {
       final bytes = await openDocument();
       if (bytes == null) return;
+      if (bytes.isEmpty) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.backupEmpty)));
+        return;
+      }
       var text = utf8.decode(bytes, allowMalformed: true);
       if (isEncryptedBackup(text)) {
         final clear = await _decrypt(text);
