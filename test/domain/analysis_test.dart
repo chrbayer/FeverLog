@@ -34,6 +34,13 @@ void main() {
   });
 
   test('a long gap is not filled with fever', () {
+    final day = DateTime(2026, 12, 20);
+    bool gap(int hours) => FeverStats.of([
+          (at: day, centi: 3900),
+          (at: day.add(Duration(hours: hours)), centi: 3900),
+        ])!
+            .hasLongGap;
+    expect((gap(12), gap(13)), (false, true));
     expect(FeverStats.of([at(0, 3900), at(13, 3900)])!.feverTime,
         Duration.zero);
   });

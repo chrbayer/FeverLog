@@ -71,6 +71,10 @@ flutter test
 - Pünktlich nur mit „Wecker und Erinnerungen“ (`SCHEDULE_EXACT_ALARM`), das
   die Nutzerin oder der Nutzer erlauben muss; ohne sie ungefähr. Nicht
   `USE_EXACT_ALARM`, das ist für Wecker-Apps gedacht.
+- Jedes Öffnen plant neu und löscht dabei auch fällige, von Android noch
+  zurückgehaltene Termine. Deshalb zeigt die App Verpasstes selbst an
+  (`ReminderConfig.overdue`): bis gemessen wurde, die nächste feste Uhrzeit
+  kommt oder 12 Stunden um sind.
 - Nach einem erzwungenen Beenden löscht Android alle Termine bis zum nächsten
   Start. Xiaomi tut das schon beim Wegwischen, wenn der Autostart fehlt.
 

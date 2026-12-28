@@ -56,9 +56,22 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
     if (mounted) setState(() => _exact = exact ?? false);
   }
 
-  void _save(ReminderConfig config) => ref
-      .read(settingsRepositoryProvider)
-      .setReminder(widget.profile.id, config);
+  void _save(ReminderConfig config) {
+    final before = ref
+        .read(preferencesProvider)
+        .value
+        ?.reminderFor(widget.profile.id);
+    ref
+        .read(settingsRepositoryProvider)
+        .setReminder(
+          widget.profile.id,
+          before != null && config.sameTimes(before)
+              ? config
+              : config.copyWith(
+                  changedAtMs: DateTime.now().millisecondsSinceEpoch,
+                ),
+        );
+  }
 
   Future<int?> _pickTime(int initial) async {
     final picked = await showTimePicker(

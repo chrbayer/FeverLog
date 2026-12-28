@@ -2,3 +2,4 @@
 - The days below the chart are evenly spaced and placed exactly at midnight.
 - Reminders come at the right time in the night the clocks change, too.
 - Time-of-day filter: in the week after the clocks change, the old time counts as well.
+- Missed reminders are shown in the app for up to 12 hours, even if Android held the notification back.

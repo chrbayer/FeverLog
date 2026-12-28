@@ -1013,10 +1013,28 @@ abstract class AppLocalizations {
   /// **'Zurzeit ist keine Erinnerung geplant'**
   String get reminderNextNone;
 
+  /// A missed reminder, shown in the app
+  ///
+  /// In de, this message translates to:
+  /// **'Messung fällig seit {when}'**
+  String reminderOverdue(String when);
+
+  /// No description provided for @reminderDismiss.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweis ausblenden'**
+  String get reminderDismiss;
+
+  /// Below the estimated time with fever
+  ///
+  /// In de, this message translates to:
+  /// **'Lücken von mehr als {hours} Stunden zählen nicht zur Fieberdauer.'**
+  String feverTimeGaps(int hours);
+
   /// No description provided for @reminderInexact.
   ///
   /// In de, this message translates to:
-  /// **'Android kann Erinnerungen einige Minuten verzögern, um Akku zu sparen. Pünktlich kommen sie, wenn du FeverLog „Wecker und Erinnerungen“ erlaubst.'**
+  /// **'Android kann Erinnerungen verzögern, um Akku zu sparen: meist einige Minuten, manchmal eine Stunde oder länger. Pünktlich kommen sie, wenn du FeverLog „Wecker und Erinnerungen“ erlaubst.'**
   String get reminderInexact;
 
   /// No description provided for @reminderNotAllowed.

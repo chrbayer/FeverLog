@@ -552,8 +552,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderNextNone => 'No reminder is planned at the moment';
 
   @override
+  String reminderOverdue(String when) {
+    return 'Reading due since $when';
+  }
+
+  @override
+  String get reminderDismiss => 'Hide this notice';
+
+  @override
+  String feverTimeGaps(int hours) {
+    return 'Gaps of more than $hours hours do not count towards the time with fever.';
+  }
+
+  @override
   String get reminderInexact =>
-      'Android may delay reminders by a few minutes to save battery. They come on time if you allow FeverLog “Alarms & reminders”.';
+      'Android may delay reminders to save battery: usually by a few minutes, sometimes by an hour or more. They come on time if you allow FeverLog “Alarms & reminders”.';
 
   @override
   String get reminderNotAllowed =>

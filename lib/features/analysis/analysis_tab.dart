@@ -143,6 +143,12 @@ class AnalysisTab extends ConsumerWidget {
                 ),
               ),
             ),
+          if (dayTime == null && stats.hasLongGap)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(l10n.feverTimeGaps(maxInterpolationGap.inHours),
+                  style: text.bodySmall),
+            ),
         ],
         if (matching.isNotEmpty)
           Padding(

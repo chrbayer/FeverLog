@@ -355,7 +355,12 @@
     }
   },
   "reminderNextNone": "Zurzeit ist keine Erinnerung geplant",
-  "reminderInexact": "Android kann Erinnerungen einige Minuten verzögern, um Akku zu sparen. Pünktlich kommen sie, wenn du FeverLog „Wecker und Erinnerungen“ erlaubst.",
+  "reminderOverdue": "Messung fällig seit {when}",
+  "@reminderOverdue": {"description": "A missed reminder, shown in the app", "placeholders": {"when": {"type": "String"}}},
+  "reminderDismiss": "Hinweis ausblenden",
+  "feverTimeGaps": "Lücken von mehr als {hours} Stunden zählen nicht zur Fieberdauer.",
+  "@feverTimeGaps": {"description": "Below the estimated time with fever", "placeholders": {"hours": {"type": "int"}}},
+  "reminderInexact": "Android kann Erinnerungen verzögern, um Akku zu sparen: meist einige Minuten, manchmal eine Stunde oder länger. Pünktlich kommen sie, wenn du FeverLog „Wecker und Erinnerungen“ erlaubst.",
   "reminderNotAllowed": "Benachrichtigungen sind für FeverLog nicht erlaubt.",
   "reminderAllow": "Erlauben",
   "xiaomiTitle": "Wichtig auf Xiaomi-Geräten",

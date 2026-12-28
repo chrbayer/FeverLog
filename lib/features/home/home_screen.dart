@@ -18,6 +18,7 @@ import '../medication/medication_tile.dart';
 import '../profiles/profile_avatar.dart';
 import '../profiles/profile_editor_screen.dart';
 import '../profiles/profile_sheet.dart';
+import '../reminder/overdue_reminders.dart';
 import '../reminder/reminder_screen.dart';
 import '../settings/settings_screen.dart';
 
@@ -269,6 +270,7 @@ class _Log extends StatelessWidget {
         DateTime.fromMillisecondsSinceEpoch(entries[i].ms), now);
 
     final header = [
+      const OverdueReminders(),
       if (running case final episode?)
         ListTile(
           leading: const Icon(Icons.sick_outlined),

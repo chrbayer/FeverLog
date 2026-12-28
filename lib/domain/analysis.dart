@@ -161,8 +161,12 @@ class FeverStats {
   /// changed evenly.
   final Duration feverTime;
 
+  /// Whether a gap was too long to count towards [feverTime].
+  final bool hasLongGap;
+
   const FeverStats._(
-      this.count, this.max, this.min, this.average, this.feverTime);
+      this.count, this.max, this.min, this.average, this.feverTime,
+      this.hasLongGap);
 
   /// [points] in order of time; null without any.
   static FeverStats? of(List<FeverPoint> points) {
@@ -171,14 +175,18 @@ class FeverStats {
     var min = max;
     var sum = 0;
     var feverMs = 0.0;
+    var longGap = false;
     for (final (i, point) in points.indexed) {
       if (point.centi > max) max = point.centi;
       if (point.centi < min) min = point.centi;
       sum += point.centi;
-      if (i > 0) feverMs += _feverMs(points[i - 1], point);
+      if (i > 0) {
+        feverMs += _feverMs(points[i - 1], point);
+        longGap |= point.at.difference(points[i - 1].at) > maxInterpolationGap;
+      }
     }
     return FeverStats._(points.length, max, min, (sum / points.length).round(),
-        Duration(milliseconds: feverMs.round()));
+        Duration(milliseconds: feverMs.round()), longGap);
   }
 
   static double _feverMs(FeverPoint a, FeverPoint b) {

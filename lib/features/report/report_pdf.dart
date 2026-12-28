@@ -168,6 +168,9 @@ Future<Uint8List> buildReport(
             pw.Text('$label: $value', style: const pw.TextStyle(fontSize: 10)),
         ],
       ),
+      if (data.dayTime == null && stats.hasLongGap)
+        pw.Text(l10n.feverTimeGaps(maxInterpolationGap.inHours),
+            style: const pw.TextStyle(fontSize: 8, color: _grey)),
       heading(l10n.statCount),
       // Separate columns would squeeze the note on a portrait page.
       table(

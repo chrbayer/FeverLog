@@ -2,3 +2,4 @@
 - Unter dem Diagramm stehen die Tage jetzt gleichmäßig und genau bei Mitternacht.
 - Erinnerungen kommen auch in der Nacht der Zeitumstellung zur richtigen Zeit.
 - Uhrzeitfilter: In der Woche nach der Zeitumstellung zählt auch die alte Uhrzeit.
+- Verpasste Erinnerungen stehen bis zu 12 Stunden in der App, auch wenn Android die Benachrichtigung zurückhält.

@@ -554,8 +554,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reminderNextNone => 'Zurzeit ist keine Erinnerung geplant';
 
   @override
+  String reminderOverdue(String when) {
+    return 'Messung fällig seit $when';
+  }
+
+  @override
+  String get reminderDismiss => 'Hinweis ausblenden';
+
+  @override
+  String feverTimeGaps(int hours) {
+    return 'Lücken von mehr als $hours Stunden zählen nicht zur Fieberdauer.';
+  }
+
+  @override
   String get reminderInexact =>
-      'Android kann Erinnerungen einige Minuten verzögern, um Akku zu sparen. Pünktlich kommen sie, wenn du FeverLog „Wecker und Erinnerungen“ erlaubst.';
+      'Android kann Erinnerungen verzögern, um Akku zu sparen: meist einige Minuten, manchmal eine Stunde oder länger. Pünktlich kommen sie, wenn du FeverLog „Wecker und Erinnerungen“ erlaubst.';
 
   @override
   String get reminderNotAllowed =>

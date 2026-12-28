@@ -22,6 +22,13 @@ class ReminderConfig {
   /// A time the user wants to be reminded at despite a reading before.
   final int? keepAtMs;
 
+  /// When the times were last changed: nothing before that was missed. Null
+  /// for settings from before 1.0.3.
+  final int? changedAtMs;
+
+  /// The overdue reminder the user does not want to see any more.
+  final int? dismissedMs;
+
   const ReminderConfig({
     this.mode = ReminderMode.off,
     this.intervalHours = 4,
@@ -32,12 +39,18 @@ class ReminderConfig {
     this.skipHours = 1,
     this.askSkip = true,
     this.keepAtMs,
+    this.changedAtMs,
+    this.dismissedMs,
   });
 
   static const maxIntervalHours = 24;
   static const maxTimes = 12;
 
   static const maxSkipHours = 6;
+
+  /// How long a missed reading is worth pointing out: one from the evening
+  /// still shows in the morning, but not when the next evening comes.
+  static const overdueFor = Duration(hours: 12);
 
   ReminderConfig copyWith({
     ReminderMode? mode,
@@ -49,6 +62,8 @@ class ReminderConfig {
     int? skipHours,
     bool? askSkip,
     int? Function()? keepAtMs,
+    int? changedAtMs,
+    int? dismissedMs,
   }) => ReminderConfig(
     mode: mode ?? this.mode,
     intervalHours: intervalHours ?? this.intervalHours,
@@ -59,6 +74,8 @@ class ReminderConfig {
     skipHours: skipHours ?? this.skipHours,
     askSkip: askSkip ?? this.askSkip,
     keepAtMs: keepAtMs == null ? this.keepAtMs : keepAtMs(),
+    changedAtMs: changedAtMs ?? this.changedAtMs,
+    dismissedMs: dismissedMs ?? this.dismissedMs,
   );
 
   Map<String, Object> toJson() => {
@@ -71,6 +88,8 @@ class ReminderConfig {
     'skipHours': skipHours,
     'askSkip': askSkip,
     'keepAtMs': ?keepAtMs,
+    'changedAtMs': ?changedAtMs,
+    'dismissedMs': ?dismissedMs,
   };
 
   /// Anything unreadable means no reminder rather than an error: this must
@@ -96,6 +115,9 @@ class ReminderConfig {
         skipHours: (map['skipHours'] as int? ?? 1).clamp(0, maxSkipHours),
         askSkip: map['askSkip'] as bool? ?? true,
         keepAtMs: map['keepAtMs'] as int?,
+        // Missing before 1.0.3.
+        changedAtMs: map['changedAtMs'] as int?,
+        dismissedMs: map['dismissedMs'] as int?,
       );
     } catch (_) {
       return const ReminderConfig();
@@ -127,6 +149,51 @@ class ReminderConfig {
     }
   }
 
+  /// The reminder that came due before [now] without a reading since, if it
+  /// is still worth showing. Android may hold a notification back, and
+  /// opening the app plans everything anew, so it must not depend on one.
+  /// Of several fixed times only the latest counts.
+  DateTime? overdue({
+    required DateTime? lastMeasurement,
+    required DateTime now,
+  }) {
+    final last = lastMeasurement;
+    DateTime? at;
+    switch (mode) {
+      case ReminderMode.off:
+        return null;
+      case ReminderMode.interval:
+        if (last == null) return null;
+        at = _afterQuiet(last.add(Duration(hours: intervalHours)));
+      case ReminderMode.fixedTimes:
+        for (final minute in times) {
+          for (final offset in const [-1, 0]) {
+            final time = _onDay(now, offset, minute);
+            if (time.isAfter(now)) continue;
+            if (at == null || time.isAfter(at)) at = time;
+          }
+        }
+        if (at == null || _skips(at, last)) return null;
+    }
+    final ms = at.millisecondsSinceEpoch;
+    final over =
+        at.isAfter(now) ||
+        now.difference(at) >= overdueFor ||
+        (last != null && !last.isBefore(at)) ||
+        ms < (changedAtMs ?? 0) ||
+        ms <= (dismissedMs ?? 0);
+    return over ? null : at;
+  }
+
+  /// Whether [other] reminds at the same times.
+  bool sameTimes(ReminderConfig other) =>
+      mode == other.mode &&
+      intervalHours == other.intervalHours &&
+      times.join(',') == other.times.join(',') &&
+      quiet == other.quiet &&
+      quietFrom == other.quietFrom &&
+      quietTo == other.quietTo;
+
   /// The reminder that a reading at [reading] makes unnecessary, if the one
   /// before, at [previous], did not already: the user may want to know.
   DateTime? skippedBy(
@@ -151,17 +218,18 @@ class ReminderConfig {
       !last.isBefore(at.subtract(Duration(hours: skipHours))) &&
       at.millisecondsSinceEpoch != keepAtMs;
 
+  // By calendar day, not by 24 hours: those differ when clocks change.
+  static DateTime _onDay(DateTime now, int offset, int minute) => DateTime(
+    now.year,
+    now.month,
+    now.day + offset,
+    minute ~/ 60,
+    minute % 60,
+  );
+
   DateTime _nextFixed(int minute, DateTime? last, DateTime now) {
-    // By calendar day, not by 24 hours: those differ when clocks change.
-    DateTime onDay(int offset) => DateTime(
-      now.year,
-      now.month,
-      now.day + offset,
-      minute ~/ 60,
-      minute % 60,
-    );
     for (var offset = 0; ; offset++) {
-      final at = onDay(offset);
+      final at = _onDay(now, offset, minute);
       if (!at.isAfter(now)) continue;
       if (!_skips(at, last)) return at;
     }

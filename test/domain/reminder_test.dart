@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:feverlog/domain/reminder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -154,6 +156,73 @@ void main() {
 
     test('without any time there is nothing to plan', () {
       expect(plan(config.copyWith(times: [])), isEmpty);
+    });
+  });
+
+  group('overdue', () {
+    DateTime at(int hour, [int minute = 0, int day = 20]) =>
+        DateTime(2026, 12, day, hour, minute);
+    const interval = ReminderConfig(
+      mode: ReminderMode.interval,
+      intervalHours: 1,
+    );
+    const fixed = ReminderConfig(mode: ReminderMode.fixedTimes);
+
+    test('an interval, until measured or twelve hours are over', () {
+      DateTime? due(DateTime? last, DateTime now) =>
+          interval.overdue(lastMeasurement: last, now: now);
+      expect(due(at(19, 28), at(20, 27)), isNull);
+      expect(due(at(19, 28), at(20, 28)), at(20, 28));
+      expect(due(at(19, 28), at(20, 56)), at(20, 28));
+      expect(due(at(19, 28), at(8, 27, 21)), at(20, 28));
+      expect(due(at(19, 28), at(8, 28, 21)), isNull);
+      expect(due(at(20, 50), at(20, 56)), isNull);
+      expect(due(null, at(20, 56)), isNull);
+      expect(
+        const ReminderConfig().overdue(lastMeasurement: at(1), now: at(9)),
+        isNull,
+      );
+      // Not before the quiet time is over.
+      final quiet = interval.copyWith(quiet: true);
+      expect(
+        quiet.overdue(lastMeasurement: at(22), now: at(6, 59, 21)),
+        isNull,
+      );
+      expect(
+        quiet.overdue(lastMeasurement: at(22), now: at(9, 0, 21)),
+        at(7, 0, 21),
+      );
+    });
+
+    test('only the latest fixed time, also from the evening before', () {
+      DateTime? due(DateTime? last, DateTime now) =>
+          fixed.overdue(lastMeasurement: last, now: now);
+      expect(due(null, at(7, 59)), at(22, 0, 19));
+      expect(due(null, at(8)), at(8));
+      expect(due(null, at(19, 59)), at(8));
+      expect(due(null, at(20)), isNull);
+      expect(due(null, at(22, 5)), at(22));
+      expect(due(at(8, 1), at(9)), isNull);
+      // Shortly before made it unnecessary, long before did not.
+      expect(due(at(7, 30), at(9)), isNull);
+      expect(due(at(6), at(9)), at(8));
+    });
+
+    test('not for times set later, nor after it was hidden', () {
+      DateTime? due(ReminderConfig config) =>
+          config.overdue(lastMeasurement: null, now: at(9));
+      int ms(DateTime at) => at.millisecondsSinceEpoch;
+      expect(due(fixed.copyWith(changedAtMs: ms(at(8, 30)))), isNull);
+      expect(due(fixed.copyWith(changedAtMs: ms(at(7)))), at(8));
+      final hidden = fixed.copyWith(dismissedMs: ms(at(8)));
+      expect(due(hidden), isNull);
+      expect(hidden.overdue(lastMeasurement: null, now: at(23)), at(22));
+      final stored = ReminderConfig.fromJson(
+        jsonDecode(jsonEncode(hidden.copyWith(changedAtMs: 5).toJson())),
+      );
+      expect((stored.dismissedMs, stored.changedAtMs), (ms(at(8)), 5));
+      expect(stored.sameTimes(fixed), isTrue);
+      expect(stored.sameTimes(fixed.copyWith(times: [60])), isFalse);
     });
   });
 
