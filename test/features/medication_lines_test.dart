@@ -129,10 +129,19 @@ void main() {
     expect(chart().lineBarsData, hasLength(1));
     expect(find.text(legend), findsNothing);
     expect(await touch(60), isEmpty);
+    // Only for this profile, and gone together with it.
     final container =
         ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
-    expect((await container.read(settingsRepositoryProvider).read())
-        .medicationLines, isFalse);
+    final settings = container.read(settingsRepositoryProvider);
+    final other = await db.into(db.profiles).insert(ProfilesCompanion.insert(
+        name: 'Paul', colorIndex: 2, createdAtMs: 0));
+    expect((await settings.read()).medicationLinesFor(id), isFalse);
+    expect((await settings.read()).medicationLinesFor(other), isTrue);
+    await settings.setMedicationLines(other, false);
+    expect((await settings.read()).medicationLinesHidden, {id, other});
+    await container.read(profileRepositoryProvider).delete(other);
+    expect((await settings.read()).medicationLinesHidden, {id});
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Medikamente im Diagramm'));
     await tester.pumpAndSettle();

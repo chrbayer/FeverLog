@@ -147,7 +147,8 @@ Future<Uint8List> buildReport(
             style: const pw.TextStyle(fontSize: 8, color: _grey)),
       pw.SizedBox(height: 16),
       _chart(data, points, l10n),
-      if (preferences.medicationLines && data.medications.isNotEmpty)
+      if (preferences.medicationLinesFor(data.profile.id) &&
+          data.medications.isNotEmpty)
         pw.Text(
             l10n.medicationLegend(medicationLegend(
                 data.medications.map((m) => _printable(m.name)), _initial)),
@@ -274,7 +275,7 @@ pw.Widget _chart(
   const plotWidth = width - left - 6;
   const plotHeight = 180.0;
   const height = plotHeight + bottom + top;
-  final lines = data.preferences.medicationLines
+  final lines = data.preferences.medicationLinesFor(data.profile.id)
       ? data.medications
       : const <Medication>[];
   final unit = data.preferences.unit;

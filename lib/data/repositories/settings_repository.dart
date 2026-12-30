@@ -19,6 +19,11 @@ class SettingsRepository {
   /// One setting per profile, as JSON.
   static String reminderKey(int profileId) => '$_reminderPrefix$profileId';
 
+  static const _medicationLinesPrefix = 'medicationLines.';
+
+  static String medicationLinesKey(int profileId) =>
+      '$_medicationLinesPrefix$profileId';
+
   Stream<Preferences> watch() =>
       _db.select(_db.appSettings).watch().map(_parse);
 
@@ -34,7 +39,11 @@ class SettingsRepository {
       unit: TemperatureUnit.values.asNameMap()[values['unit']] ??
           TemperatureUnit.celsius,
       correctionEnabled: values['correctionEnabled'] == 'true',
-      medicationLines: values['medicationLines'] != 'false',
+      medicationLinesHidden: {
+        for (final MapEntry(:key, :value) in values.entries)
+          if (key.startsWith(_medicationLinesPrefix) && value == 'false')
+            ?int.tryParse(key.substring(_medicationLinesPrefix.length)),
+      },
       corrections: {
         for (final site in MeasurementSite.values)
           site: number(_correctionKey(site)) ?? defaultCorrections[site]!,
@@ -66,7 +75,8 @@ class SettingsRepository {
   Future<void> setDefaultProfile(int id) => _set('defaultProfileId', id);
   Future<void> setUnit(TemperatureUnit unit) => _set('unit', unit.name);
   Future<void> setCorrectionEnabled(bool on) => _set('correctionEnabled', on);
-  Future<void> setMedicationLines(bool on) => _set('medicationLines', on);
+  Future<void> setMedicationLines(int profileId, bool on) =>
+      _set(medicationLinesKey(profileId), on);
   Future<void> setCorrection(MeasurementSite site, int centi) =>
       _set(_correctionKey(site), centi);
   Future<void> setReminder(int profileId, ReminderConfig config) =>

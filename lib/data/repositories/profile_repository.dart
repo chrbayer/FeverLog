@@ -31,7 +31,10 @@ class ProfileRepository {
   Future<void> delete(int id) => _db.transaction(() async {
         await (_db.delete(_db.appSettings)
               ..where((s) =>
-                  s.settingKey.equals(SettingsRepository.reminderKey(id))))
+                  s.settingKey.isIn([
+                    SettingsRepository.reminderKey(id),
+                    SettingsRepository.medicationLinesKey(id),
+                  ])))
             .go();
         await (_db.delete(_db.profiles)..where((p) => p.id.equals(id))).go();
       });

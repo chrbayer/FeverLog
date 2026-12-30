@@ -78,6 +78,7 @@ class AnalysisTab extends ConsumerWidget {
           m,
     ];
     final stats = FeverStats.of(points);
+    final medicationLines = preferences.medicationLinesFor(profile.id);
 
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -101,13 +102,13 @@ class AnalysisTab extends ConsumerWidget {
               child: FeverChart(
                 period: period,
                 points: points,
-                medications: preferences.medicationLines ? taken : const [],
+                medications: medicationLines ? taken : const [],
                 unit: unit,
               ),
             ),
           ),
           if (taken.isNotEmpty) ...[
-            if (preferences.medicationLines)
+            if (medicationLines)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Text(
@@ -121,9 +122,10 @@ class AnalysisTab extends ConsumerWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: FilterChip(
                   label: Text(l10n.medicationLines),
-                  selected: preferences.medicationLines,
-                  onSelected:
-                      ref.read(settingsRepositoryProvider).setMedicationLines,
+                  selected: medicationLines,
+                  onSelected: (on) => ref
+                      .read(settingsRepositoryProvider)
+                      .setMedicationLines(profile.id, on),
                 ),
               ),
             ),

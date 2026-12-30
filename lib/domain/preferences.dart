@@ -20,9 +20,9 @@ class Preferences {
   final Map<MeasurementSite, int> corrections;
   final DateTime? lastBackupAt;
 
-  /// Lines in the chart, here and in the report. Whoever takes something
-  /// every day may not want one for each.
-  final bool medicationLines;
+  /// Ids of the profiles without medication lines in the chart and in the
+  /// report: whoever takes something every day may not want one for each.
+  final Set<int> medicationLinesHidden;
 
   /// By profile id; a missing one is off.
   final Map<int, ReminderConfig> reminders;
@@ -33,12 +33,15 @@ class Preferences {
     this.correctionEnabled = false,
     this.corrections = defaultCorrections,
     this.lastBackupAt,
-    this.medicationLines = true,
+    this.medicationLinesHidden = const {},
     this.reminders = const {},
   });
 
   ReminderConfig reminderFor(int profileId) =>
       reminders[profileId] ?? const ReminderConfig();
+
+  bool medicationLinesFor(int profileId) =>
+      !medicationLinesHidden.contains(profileId);
 
   /// The estimated core temperature, or null where no correction applies.
   /// Never stored: the measured value stays what the thermometer said.
