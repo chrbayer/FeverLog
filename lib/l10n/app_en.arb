@@ -134,6 +134,8 @@
   "statCount": "Readings",
   "statFeverTime": "Time with fever from {value} (estimated)",
   "durationHm": "{hours} h {minutes} min",
+  "medicationLines": "Medications in the chart",
+  "medicationLegend": "Dashed lines: {legend}",
   "correctedNote": "Corrected by site",
   "chartLabel": "Temperature chart, {count} readings, {min} to {max}",
   "dayTimeFilter": "Time of day…",

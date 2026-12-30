@@ -10,6 +10,7 @@ import '../../domain/preferences.dart';
 import '../../domain/temperature.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
+import '../medication/medication_legend.dart';
 
 /// What the analysis shows, ready to be put on paper.
 class ReportData {
@@ -146,6 +147,11 @@ Future<Uint8List> buildReport(
             style: const pw.TextStyle(fontSize: 8, color: _grey)),
       pw.SizedBox(height: 16),
       _chart(data, points, l10n),
+      if (preferences.medicationLines && data.medications.isNotEmpty)
+        pw.Text(
+            l10n.medicationLegend(medicationLegend(
+                data.medications.map((m) => _printable(m.name)), _initial)),
+            style: const pw.TextStyle(fontSize: 8, color: _grey)),
       if (hasEstimates)
         pw.Text(l10n.reportEstimates,
             style: const pw.TextStyle(fontSize: 8, color: _grey)),
@@ -268,6 +274,9 @@ pw.Widget _chart(
   const plotWidth = width - left - 6;
   const plotHeight = 180.0;
   const height = plotHeight + bottom + top;
+  final lines = data.preferences.medicationLines
+      ? data.medications
+      : const <Medication>[];
   final unit = data.preferences.unit;
   final axis = temperatureAxis([for (final p in points) p.centi], unit);
   final totalMs = data.period.to.difference(data.period.from).inMilliseconds;
@@ -308,7 +317,7 @@ pw.Widget _chart(
 
           canvas.setStrokeColor(_grey);
           canvas.setLineDashPattern([3, 3]);
-          for (final m in data.medications) {
+          for (final m in lines) {
             final mx = x(_time(m.takenAtMs));
             canvas.drawLine(mx, bottom, mx, bottom + plotHeight);
           }
@@ -351,7 +360,7 @@ pw.Widget _chart(
                 style: small),
           ),
         ),
-      for (final m in data.medications)
+      for (final m in lines)
         pw.Positioned(
           left: x(_time(m.takenAtMs)) - 10,
           bottom: bottom + plotHeight + 1,

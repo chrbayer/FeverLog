@@ -34,6 +34,7 @@ class SettingsRepository {
       unit: TemperatureUnit.values.asNameMap()[values['unit']] ??
           TemperatureUnit.celsius,
       correctionEnabled: values['correctionEnabled'] == 'true',
+      medicationLines: values['medicationLines'] != 'false',
       corrections: {
         for (final site in MeasurementSite.values)
           site: number(_correctionKey(site)) ?? defaultCorrections[site]!,
@@ -65,6 +66,7 @@ class SettingsRepository {
   Future<void> setDefaultProfile(int id) => _set('defaultProfileId', id);
   Future<void> setUnit(TemperatureUnit unit) => _set('unit', unit.name);
   Future<void> setCorrectionEnabled(bool on) => _set('correctionEnabled', on);
+  Future<void> setMedicationLines(bool on) => _set('medicationLines', on);
   Future<void> setCorrection(MeasurementSite site, int centi) =>
       _set(_correctionKey(site), centi);
   Future<void> setReminder(int profileId, ReminderConfig config) =>

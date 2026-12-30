@@ -477,6 +477,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get medicationLines => 'Medications in the chart';
+
+  @override
+  String medicationLegend(String legend) {
+    return 'Dashed lines: $legend';
+  }
+
+  @override
   String get correctedNote => 'Corrected by site';
 
   @override

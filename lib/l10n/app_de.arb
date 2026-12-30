@@ -275,6 +275,9 @@
       }
     }
   },
+  "medicationLines": "Medikamente im Diagramm",
+  "medicationLegend": "Gestrichelte Linien: {legend}",
+  "@medicationLegend": {"description": "legend is like: I = Ibuprofen", "placeholders": {"legend": {"type": "String"}}},
   "correctedNote": "Mit Korrektur nach Messort",
   "chartLabel": "Temperaturverlauf, {count} Messungen, {min} bis {max}",
   "@chartLabel": {

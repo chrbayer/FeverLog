@@ -8,6 +8,10 @@ import '../../domain/temperature.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
+/// The letter at the line of a medication.
+String medicationInitial(String name) =>
+    name.trim().characters.take(1).toString().toUpperCase();
+
 /// Temperature over [period]; medications are dashed vertical lines. The x
 /// axis counts minutes from the start of the period; its labels are placed
 /// here, because the chart only knows even steps from the start.
@@ -42,6 +46,15 @@ class FeverChart extends StatelessWidget {
     final high = values.reduce((a, b) => a > b ? a : b);
     final axis = temperatureAxis(values, unit);
     final maxX = _x(period.to);
+    double takenX(Medication m) =>
+        _x(DateTime.fromMillisecondsSinceEpoch(m.takenAtMs));
+    // One touch names all whose lines cannot be told apart.
+    String takenAround(double x) => [
+          for (final m in medications)
+            if ((takenX(m) - x).abs() <= maxX / 100)
+              '${[m.name, if (m.dose.isNotEmpty) m.dose].join(' · ')}\n'
+                  '${l10n.dateTimeText(DateTime.fromMillisecondsSinceEpoch(m.takenAtMs))}',
+        ].join('\n');
     final scaler = MediaQuery.textScalerOf(context);
     final left = scaler.scale(32);
     final labelWidth =
@@ -94,7 +107,7 @@ class FeverChart extends StatelessWidget {
             verticalLines: [
               for (final m in medications)
                 VerticalLine(
-                  x: _x(DateTime.fromMillisecondsSinceEpoch(m.takenAtMs)),
+                  x: takenX(m),
                   color: colors.tertiary,
                   strokeWidth: 1.5,
                   dashArray: const [4, 4],
@@ -103,12 +116,16 @@ class FeverChart extends StatelessWidget {
                     alignment: Alignment.topRight,
                     padding: const EdgeInsets.only(left: 2),
                     style: labels?.copyWith(color: colors.tertiary),
-                    labelResolver: (_) => m.name.characters.first.toUpperCase(),
+                    labelResolver: (_) => medicationInitial(m.name),
                   ),
                 ),
             ],
           ),
           lineTouchData: LineTouchData(
+            // The medication's own line is there already.
+            getTouchedSpotIndicator: (bar, indexes) => bar.barWidth == 0
+                ? [for (final _ in indexes) null]
+                : defaultTouchedIndicators(bar, indexes),
             touchTooltipData: LineTouchTooltipData(
               fitInsideHorizontally: true,
               fitInsideVertically: true,
@@ -117,8 +134,10 @@ class FeverChart extends StatelessWidget {
               getTooltipItems: (spots) => [
                 for (final spot in spots)
                   LineTooltipItem(
-                    '${l10n.temperatureText(points[spot.spotIndex].centi, unit)}\n'
-                    '${l10n.dateTimeText(points[spot.spotIndex].at)}',
+                    spot.barIndex == 1
+                        ? takenAround(spot.x)
+                        : '${l10n.temperatureText(points[spot.spotIndex].centi, unit)}\n'
+                            '${l10n.dateTimeText(points[spot.spotIndex].at)}',
                     TextStyle(color: colors.onInverseSurface),
                   ),
               ],
@@ -138,6 +157,14 @@ class FeverChart extends StatelessWidget {
                 ),
               ),
             ),
+            // Invisible: the chart answers touches only near points.
+            if (medications.isNotEmpty)
+              LineChartBarData(
+                spots: [for (final m in medications) FlSpot(takenX(m), axis.max)],
+                color: Colors.transparent,
+                barWidth: 0,
+                dotData: const FlDotData(show: false),
+              ),
           ],
         ))),
           SizedBox(

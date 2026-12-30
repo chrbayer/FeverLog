@@ -899,6 +899,18 @@ abstract class AppLocalizations {
   /// **'{hours} h {minutes} min'**
   String durationHm(int hours, int minutes);
 
+  /// No description provided for @medicationLines.
+  ///
+  /// In de, this message translates to:
+  /// **'Medikamente im Diagramm'**
+  String get medicationLines;
+
+  /// legend is like: I = Ibuprofen
+  ///
+  /// In de, this message translates to:
+  /// **'Gestrichelte Linien: {legend}'**
+  String medicationLegend(String legend);
+
   /// No description provided for @correctedNote.
   ///
   /// In de, this message translates to:

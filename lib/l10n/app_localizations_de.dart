@@ -479,6 +479,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get medicationLines => 'Medikamente im Diagramm';
+
+  @override
+  String medicationLegend(String legend) {
+    return 'Gestrichelte Linien: $legend';
+  }
+
+  @override
   String get correctedNote => 'Mit Korrektur nach Messort';
 
   @override

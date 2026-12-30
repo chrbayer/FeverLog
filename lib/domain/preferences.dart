@@ -20,6 +20,10 @@ class Preferences {
   final Map<MeasurementSite, int> corrections;
   final DateTime? lastBackupAt;
 
+  /// Lines in the chart, here and in the report. Whoever takes something
+  /// every day may not want one for each.
+  final bool medicationLines;
+
   /// By profile id; a missing one is off.
   final Map<int, ReminderConfig> reminders;
 
@@ -29,6 +33,7 @@ class Preferences {
     this.correctionEnabled = false,
     this.corrections = defaultCorrections,
     this.lastBackupAt,
+    this.medicationLines = true,
     this.reminders = const {},
   });
 

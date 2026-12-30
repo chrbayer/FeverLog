@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../episodes/episode_period.dart';
 import '../measurement/measurement_tile.dart';
+import '../medication/medication_legend.dart';
 import '../medication/medication_tile.dart';
 import '../report/report_pdf.dart';
 import '../report/share_report.dart';
@@ -100,11 +101,33 @@ class AnalysisTab extends ConsumerWidget {
               child: FeverChart(
                 period: period,
                 points: points,
-                medications: taken,
+                medications: preferences.medicationLines ? taken : const [],
                 unit: unit,
               ),
             ),
           ),
+          if (taken.isNotEmpty) ...[
+            if (preferences.medicationLines)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Text(
+                    l10n.medicationLegend(medicationLegend(
+                        taken.reversed.map((m) => m.name), medicationInitial)),
+                    style: text.bodySmall),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilterChip(
+                  label: Text(l10n.medicationLines),
+                  selected: preferences.medicationLines,
+                  onSelected:
+                      ref.read(settingsRepositoryProvider).setMedicationLines,
+                ),
+              ),
+            ),
+          ],
           if (byOldClock)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
