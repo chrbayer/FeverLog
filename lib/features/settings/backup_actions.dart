@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -6,8 +8,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/backup_crypto.dart';
 import '../../data/repositories/backup_repository.dart';
+import '../../data/repositories/settings_repository.dart';
+import '../../domain/reminder.dart';
 import '../../l10n/l10n.dart';
 import '../../platform/open_document.dart';
+import '../../platform/reminder_scheduler.dart';
 import '../../providers.dart';
 import '../common/busy.dart';
 import '../common/deliver_file.dart';
@@ -60,13 +65,20 @@ class BackupActions {
     return null;
   }
 
-  Future<void> import() async {
+  /// Replaces everything with a backup of the user's choice. On the first
+  /// start there is nothing to replace, so it does not ask.
+  Future<void> import(
+      {bool firstRun = false,
+      Future<Uint8List?> Function() open = openDocument}) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final repository = ref.read(backupRepositoryProvider);
     final selection = ref.read(selectedProfileProvider.notifier);
+    // Read now: on the first start this screen is gone after the import.
+    final settings = ref.read(settingsRepositoryProvider);
+    final scheduler = ref.read(reminderSchedulerProvider);
     try {
-      final bytes = await openDocument();
+      final bytes = await open();
       if (bytes == null) return;
       if (bytes.isEmpty) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.backupEmpty)));
@@ -80,7 +92,7 @@ class BackupActions {
       }
       repository.check(text);
       if (!context.mounted) return;
-      final confirmed = await showDialog<bool>(
+      final confirmed = firstRun || await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(l10n.backupImportTitle),
@@ -94,8 +106,8 @@ class BackupActions {
                 child: Text(l10n.replace)),
           ],
         ),
-      );
-      if (confirmed != true) return;
+      ) == true;
+      if (!confirmed) return;
 
       final before = await repository.export();
       final count = await repository.import(text);
@@ -109,6 +121,8 @@ class BackupActions {
           onPressed: () => repository.import(before),
         ),
       ));
+      // Not awaited: whatever becomes of it, the data has been restored.
+      unawaited(_allowReminders(settings, scheduler));
     } on BackupFormatException catch (e) {
       messenger.showSnackBar(SnackBar(
           content: Text(switch (e.error) {
@@ -119,5 +133,14 @@ class BackupActions {
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.backupFailed)));
     }
+  }
+
+  /// A restored reminder is on, but a new phone has not allowed it yet.
+  static Future<void> _allowReminders(
+      SettingsRepository settings, ReminderScheduler? scheduler) async {
+    if (scheduler == null) return;
+    final reminders = (await settings.read()).reminders.values;
+    if (reminders.every((r) => r.mode == ReminderMode.off)) return;
+    if (!await scheduler.isAllowed()) await scheduler.requestPermission();
   }
 }

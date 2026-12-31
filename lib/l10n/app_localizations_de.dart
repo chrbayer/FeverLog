@@ -161,7 +161,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get firstProfileHint =>
-      'Lege zuerst ein Profil an, dem die Messungen gehören.';
+      'Lege zuerst ein Profil an, dem die Messungen gehören, oder spiele eine vorhandene Sicherung ein.';
 
   @override
   String get name => 'Name';

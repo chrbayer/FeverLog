@@ -48,7 +48,7 @@
   "profiles": "Profiles",
   "newProfile": "New profile",
   "editProfile": "Edit profile",
-  "firstProfileHint": "First create a profile for the readings to belong to.",
+  "firstProfileHint": "First create a profile for the readings to belong to, or restore a backup you already have.",
   "name": "Name",
   "nameMissing": "Enter a name",
   "color": "Color",

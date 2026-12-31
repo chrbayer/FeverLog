@@ -386,7 +386,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstProfileHint.
   ///
   /// In de, this message translates to:
-  /// **'Lege zuerst ein Profil an, dem die Messungen gehören.'**
+  /// **'Lege zuerst ein Profil an, dem die Messungen gehören, oder spiele eine vorhandene Sicherung ein.'**
   String get firstProfileHint;
 
   /// No description provided for @name.

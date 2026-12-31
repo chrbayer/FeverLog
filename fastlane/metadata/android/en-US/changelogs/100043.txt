@@ -1,0 +1,3 @@
+- New phone: a backup can be restored right at the first start. The app then asks for permission to show notifications if a reminder is switched on.
+- The chart and the PDF explain the dashed lines for medications. Tapping a line shows medication, dose and time.
+- The lines can be hidden for each profile.

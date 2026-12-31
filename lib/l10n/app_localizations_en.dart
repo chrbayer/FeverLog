@@ -161,7 +161,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firstProfileHint =>
-      'First create a profile for the readings to belong to.';
+      'First create a profile for the readings to belong to, or restore a backup you already have.';
 
   @override
   String get name => 'Name';

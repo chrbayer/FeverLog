@@ -6,6 +6,7 @@ import '../../data/db/app_database.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../../theme/app_theme.dart';
+import '../settings/backup_actions.dart';
 
 /// Creates a profile, or edits [profile]. With [firstRun] it is the whole
 /// app until a profile exists, so it does not navigate.
@@ -126,6 +127,18 @@ class _ProfileEditorScreenState extends ConsumerState<ProfileEditorScreen> {
             children: [
               if (widget.firstRun) ...[
                 Text(l10n.firstProfileHint),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.settings_backup_restore),
+                    label: Text(l10n.backupImport),
+                    onPressed: _busy
+                        ? null
+                        : () =>
+                            BackupActions(context, ref).import(firstRun: true),
+                  ),
+                ),
                 const SizedBox(height: 16),
               ],
               TextFormField(

@@ -73,7 +73,7 @@
   "profiles": "Profile",
   "newProfile": "Neues Profil",
   "editProfile": "Profil bearbeiten",
-  "firstProfileHint": "Lege zuerst ein Profil an, dem die Messungen gehören.",
+  "firstProfileHint": "Lege zuerst ein Profil an, dem die Messungen gehören, oder spiele eine vorhandene Sicherung ein.",
   "name": "Name",
   "nameMissing": "Bitte einen Namen eingeben",
   "color": "Farbe",

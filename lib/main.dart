@@ -5,6 +5,7 @@ import 'app.dart';
 import 'data/db/app_database.dart';
 import 'data/db/open_database.dart';
 import 'features/home/home_screen.dart';
+import 'features/settings/resume_restore.dart';
 import 'features/startup/startup_error_screen.dart';
 import 'platform/reminder_scheduler.dart';
 import 'providers.dart';
@@ -28,7 +29,7 @@ Future<void> main() async {
   ]);
   runApp(UncontrolledProviderScope(
     container: container,
-    child: const FeverLogApp(home: HomeScreen()),
+    child: const FeverLogApp(home: ResumeRestore(child: HomeScreen())),
   ));
   // After the first frame is on its way: reminders never hold up the app.
   try {

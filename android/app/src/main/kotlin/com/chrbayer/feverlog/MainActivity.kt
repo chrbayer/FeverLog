@@ -18,6 +18,7 @@ import java.util.TimeZone
 /** What Dart cannot find out or open by itself. */
 class MainActivity : FlutterActivity() {
     private var pendingOpen: MethodChannel.Result? = null
+    private var pickedWhileClosed: Uri? = null
     private var pendingSave: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -38,6 +39,7 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "openDocument" -> openDocument(result)
+                    "pickedDocument" -> pickedDocument(result)
                     "saveDocument" -> saveDocument(
                         call.argument<String>("name")!!,
                         call.argument<String>("mimeType")!!,
@@ -55,6 +57,13 @@ class MainActivity : FlutterActivity() {
      * now, so it is read off the main thread, where a slow download would
      * make Android close the app.
      */
+    /** The file picked while Android had closed the app, or null. */
+    private fun pickedDocument(result: MethodChannel.Result) {
+        val uri = pickedWhileClosed
+        pickedWhileClosed = null
+        if (uri == null) result.success(null) else answer(result, uri)
+    }
+
     private fun openDocument(result: MethodChannel.Result) {
         if (pendingOpen != null) {
             result.error("busy", "A file is already being picked", null)
@@ -191,13 +200,19 @@ class MainActivity : FlutterActivity() {
             super.onActivityResult(requestCode, resultCode, data)
             return
         }
-        val result = pendingOpen ?: return
+        val result = pendingOpen
         pendingOpen = null
-        val uri = data?.data
-        if (resultCode != Activity.RESULT_OK || uri == null) {
-            result.success(null)
-            return
+        val uri = data?.data.takeIf { resultCode == Activity.RESULT_OK }
+        when {
+            // Whoever asked is gone; the app asks again once it has started.
+            result == null -> pickedWhileClosed = uri
+            uri == null -> result.success(null)
+            else -> answer(result, uri)
         }
+    }
+
+    /** Reads in the background: a cloud app may have to fetch the file. */
+    private fun answer(result: MethodChannel.Result, uri: Uri) {
         Thread {
             val outcome = try {
                 Result.success(read(uri))
