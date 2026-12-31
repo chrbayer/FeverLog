@@ -51,3 +51,7 @@ app.*.map.json
 android/key.properties
 *.jks
 *.keystore
+
+# Project memory and scratch folder of the coding agents, local only
+/MEMORY.md
+/.agent/
