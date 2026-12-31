@@ -1,5 +1,8 @@
 # Projektkonventionen
 
+Zuerst `MEMORY.md` lesen (nur lokal vorhanden) und dort weiterpflegen; Skripte
+und Testbilder nach `.agent/`.
+
 Vorbild ist das Projekt `mt` (Mathe-Trainer), auch für das spätere
 F-Droid-Setup.
 

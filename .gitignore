@@ -32,6 +32,8 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+# Left by a golden test that did not match
+failures/
 
 # Symbolication related
 app.*.symbols
