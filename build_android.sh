@@ -3,6 +3,9 @@
 #
 #   ./build_android.sh           release, signed with the release key
 #   ./build_android.sh --debug   "FeverLog Dev", installs next to the release
+#   ./build_android.sh --arm64   release for arm64 phones only, to try it out:
+#                                the APKs per ABI have higher version codes,
+#                                so the one for all does not install over them
 #   ./build_android.sh --github  release, plus one APK per ABI built the way
 #                                F-Droid builds them; all four become the
 #                                GitHub release v<version> (see RELEASE.md)
@@ -24,9 +27,11 @@ fail() { echo "FEHLER: $*" >&2; exit 1; }
 
 MODE=release
 GITHUB=false
+ARM64=false
 for arg in "$@"; do
     case "$arg" in
         --debug)  MODE=debug ;;
+        --arm64)  ARM64=true ;;
         --github) GITHUB=true ;;
         *) fail "Unbekannte Option: $arg" ;;
     esac
@@ -50,6 +55,8 @@ fi
 # Flutter writes the project path into the app. Built anywhere else, the
 # APKs differ from F-Droid's in that one string.
 FDROID_DIR=/home/chrbayer/FeverLog
+
+$GITHUB && $ARM64 && fail "--github baut arm64 schon mit."
 
 if $GITHUB; then
     # Everything is checked before the first build: finding out after ten
@@ -107,6 +114,15 @@ keyAlias=${FEVERLOG_KEYSTORE_ALIAS:-feverlog}
 storeFile=$(realpath "$FEVERLOG_KEYSTORE_PATH")
 PROPS
     )
+fi
+
+if $ARM64; then
+    flutter build apk "--$MODE" --split-per-abi --target-platform=android-arm64 \
+        --dart-define=FEVERLOG_VERSION="$VERSION"
+    APK="$OUT/feverlog-$VERSION-arm64-v8a$([[ $MODE == debug ]] && echo -debug || true).apk"
+    cp -f "$OUT/app-arm64-v8a-$MODE.apk" "$APK"
+    echo "Fertig: $PWD/$APK"
+    exit 0
 fi
 
 flutter build apk "--$MODE" --dart-define=FEVERLOG_VERSION="$VERSION"
