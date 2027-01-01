@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Alarms are gone after a reboot and have to be set again. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Reminders on the minute, if the user allows it (Android 14 asks).
@@ -9,7 +10,9 @@
         android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:allowBackup="false">
+        android:allowBackup="false"
+        android:appComponentFactory="com.chrbayer.feverlog.ComponentFactory"
+        tools:replace="android:appComponentFactory">
         <activity
             android:name=".MainActivity"
             android:exported="true"

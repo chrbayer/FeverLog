@@ -130,7 +130,7 @@ class ReminderScheduler {
     final location = await _location();
     final l10n = lookupAppLocalizations(resolveAppLocale(
         PlatformDispatcher.instance.locale, AppLocalizations.supportedLocales));
-    NotificationDetails details({int? timeoutAfter}) => NotificationDetails(
+    NotificationDetails details(int profileId) => NotificationDetails(
       android: AndroidNotificationDetails(
         'reminder',
         l10n.reminder,
@@ -139,7 +139,8 @@ class ReminderScheduler {
         category: AndroidNotificationCategory.reminder,
         // Who is ill is nobody's business on a locked screen.
         visibility: NotificationVisibility.private,
-        timeoutAfter: timeoutAfter,
+        // ReminderReceiver leaves only the newest one of each tag.
+        tag: 'profile-$profileId',
       ),
     );
 
@@ -151,17 +152,13 @@ class ReminderScheduler {
     await _plugin.cancelAll();
     final now = DateTime.now();
     var id = 0;
-    final repeats = <({Profile profile, int minutes, RepeatedReminder repeat})>[];
+    final repeats = <({Profile profile, RepeatedReminder repeat})>[];
     for (final profile in profiles) {
       final config = preferences.reminderFor(profile.id);
       final last = lastByProfile[profile.id];
       final plan = config.plan(lastMeasurement: last, now: now);
       for (final repeat in config.repeats(lastMeasurement: last, now: now)) {
-        repeats.add((
-          profile: profile,
-          minutes: config.repeatMinutes,
-          repeat: repeat,
-        ));
+        repeats.add((profile: profile, repeat: repeat));
       }
       for (final alarm in plan.expand((r) => alarmsFor(r, now))) {
         await _plugin.zonedSchedule(
@@ -174,7 +171,7 @@ class ReminderScheduler {
           // would go off an hour early; in UTC it is always clear.
           scheduledDate: tz.TZDateTime.from(
               alarm.at, alarm.repeat == AlarmRepeat.once ? tz.UTC : location),
-          notificationDetails: details(),
+          notificationDetails: details(profile.id),
           androidScheduleMode: mode,
           matchDateTimeComponents: switch (alarm.repeat) {
             AlarmRepeat.once => null,
@@ -188,7 +185,7 @@ class ReminderScheduler {
     // Only after all reminders themselves, and the next ones first: beyond
     // its limit Android refuses every further alarm.
     repeats.sort((a, b) => a.repeat.at.compareTo(b.repeat.at));
-    for (final (:profile, :minutes, :repeat)
+    for (final (:profile, :repeat)
         in repeats.take(math.max(0, _maxAlarms - id))) {
       await _plugin.zonedSchedule(
         id: id++,
@@ -196,10 +193,7 @@ class ReminderScheduler {
         body: l10n.reminderRepeated(profile.name, l10n.timeText(repeat.due)),
         payload: '${profile.id}',
         scheduledDate: tz.TZDateTime.from(repeat.at, tz.UTC),
-        // Each makes room for the next. The reminder itself stays, in case
-        // the phone holds back those that follow.
-        notificationDetails: details(
-            timeoutAfter: Duration(minutes: minutes).inMilliseconds),
+        notificationDetails: details(profile.id),
         androidScheduleMode: mode,
       );
     }
