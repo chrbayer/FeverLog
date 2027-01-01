@@ -524,7 +524,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reminderInterval => 'Einige Stunden nach der letzten Messung';
 
   @override
-  String get reminderIntervalHint => 'Einmal je Messung';
+  String get reminderIntervalHint => 'Jede Messung startet die Zeit neu';
 
   @override
   String get reminderFixed => 'Zu festen Uhrzeiten';
@@ -580,6 +580,24 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String reminderOverdue(String when) {
     return 'Messung fällig seit $when';
+  }
+
+  @override
+  String get reminderRepeat => 'Wiederholen, bis gemessen ist';
+
+  @override
+  String reminderRepeatHint(int hours) {
+    return 'Höchstens $hours Stunden lang';
+  }
+
+  @override
+  String reminderRepeatEvery(int minutes) {
+    return 'Alle $minutes Minuten';
+  }
+
+  @override
+  String reminderRepeated(String name, String time) {
+    return '$name: Messung fällig seit $time';
   }
 
   @override

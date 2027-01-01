@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
@@ -23,6 +24,9 @@ class ReminderScheduler {
   bool _running = false;
 
   ReminderScheduler(this._db, {required this.onOpened});
+
+  /// Android allows an app 500 alarms.
+  static const _maxAlarms = 400;
 
   static const _system = MethodChannel('com.chrbayer.feverlog/system');
 
@@ -126,7 +130,7 @@ class ReminderScheduler {
     final location = await _location();
     final l10n = lookupAppLocalizations(resolveAppLocale(
         PlatformDispatcher.instance.locale, AppLocalizations.supportedLocales));
-    final details = NotificationDetails(
+    NotificationDetails details({int? timeoutAfter}) => NotificationDetails(
       android: AndroidNotificationDetails(
         'reminder',
         l10n.reminder,
@@ -135,6 +139,7 @@ class ReminderScheduler {
         category: AndroidNotificationCategory.reminder,
         // Who is ill is nobody's business on a locked screen.
         visibility: NotificationVisibility.private,
+        timeoutAfter: timeoutAfter,
       ),
     );
 
@@ -146,10 +151,18 @@ class ReminderScheduler {
     await _plugin.cancelAll();
     final now = DateTime.now();
     var id = 0;
+    final repeats = <({Profile profile, int minutes, RepeatedReminder repeat})>[];
     for (final profile in profiles) {
-      final plan = preferences
-          .reminderFor(profile.id)
-          .plan(lastMeasurement: lastByProfile[profile.id], now: now);
+      final config = preferences.reminderFor(profile.id);
+      final last = lastByProfile[profile.id];
+      final plan = config.plan(lastMeasurement: last, now: now);
+      for (final repeat in config.repeats(lastMeasurement: last, now: now)) {
+        repeats.add((
+          profile: profile,
+          minutes: config.repeatMinutes,
+          repeat: repeat,
+        ));
+      }
       for (final alarm in plan.expand((r) => alarmsFor(r, now))) {
         await _plugin.zonedSchedule(
           id: id++,
@@ -161,7 +174,7 @@ class ReminderScheduler {
           // would go off an hour early; in UTC it is always clear.
           scheduledDate: tz.TZDateTime.from(
               alarm.at, alarm.repeat == AlarmRepeat.once ? tz.UTC : location),
-          notificationDetails: details,
+          notificationDetails: details(),
           androidScheduleMode: mode,
           matchDateTimeComponents: switch (alarm.repeat) {
             AlarmRepeat.once => null,
@@ -170,6 +183,25 @@ class ReminderScheduler {
           },
         );
       }
+    }
+
+    // Only after all reminders themselves, and the next ones first: beyond
+    // its limit Android refuses every further alarm.
+    repeats.sort((a, b) => a.repeat.at.compareTo(b.repeat.at));
+    for (final (:profile, :minutes, :repeat)
+        in repeats.take(math.max(0, _maxAlarms - id))) {
+      await _plugin.zonedSchedule(
+        id: id++,
+        title: l10n.reminderTitle,
+        body: l10n.reminderRepeated(profile.name, l10n.timeText(repeat.due)),
+        payload: '${profile.id}',
+        scheduledDate: tz.TZDateTime.from(repeat.at, tz.UTC),
+        // Each makes room for the next. The reminder itself stays, in case
+        // the phone holds back those that follow.
+        notificationDetails: details(
+            timeoutAfter: Duration(minutes: minutes).inMilliseconds),
+        androidScheduleMode: mode,
+      );
     }
   }
 }

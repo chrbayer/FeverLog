@@ -20,6 +20,7 @@ FeverLog zeichnet Fiebermessungen auf und hilft, den Verlauf zu verstehen, für 
 <ul>
 <li>Einige Stunden nach der letzten Messung oder zu festen Uhrzeiten, je Profil.</li>
 <li>Wer kurz vorher schon gemessen hat, wird nicht noch einmal erinnert, auf Wunsch mit Nachfrage.</li>
+<li>Auf Wunsch wiederholt sich die Erinnerung, bis gemessen ist.</li>
 </ul>
 
 <b>Außerdem</b>

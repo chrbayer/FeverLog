@@ -94,7 +94,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
       expect(restore, findsNothing);
-      expect(find.text('Mia'), findsOneWidget);
+      // Depending on the time of day also on the card of an overdue reading.
+      expect(find.widgetWithText(AppBar, 'Mia'), findsOneWidget);
       expect(scheduler.asked, asked);
       expect(tester.takeException(), isNull);
 

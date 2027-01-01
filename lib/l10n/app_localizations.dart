@@ -974,7 +974,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderIntervalHint.
   ///
   /// In de, this message translates to:
-  /// **'Einmal je Messung'**
+  /// **'Jede Messung startet die Zeit neu'**
   String get reminderIntervalHint;
 
   /// No description provided for @reminderFixed.
@@ -1054,6 +1054,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Messung fällig seit {when}'**
   String reminderOverdue(String when);
+
+  /// No description provided for @reminderRepeat.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederholen, bis gemessen ist'**
+  String get reminderRepeat;
+
+  /// No description provided for @reminderRepeatHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstens {hours} Stunden lang'**
+  String reminderRepeatHint(int hours);
+
+  /// No description provided for @reminderRepeatEvery.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle {minutes} Minuten'**
+  String reminderRepeatEvery(int minutes);
+
+  /// No description provided for @reminderRepeated.
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: Messung fällig seit {time}'**
+  String reminderRepeated(String name, String time);
 
   /// No description provided for @reminderDismiss.
   ///

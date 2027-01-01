@@ -522,7 +522,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderInterval => 'Some hours after the last reading';
 
   @override
-  String get reminderIntervalHint => 'Once per reading';
+  String get reminderIntervalHint => 'Each reading starts the time anew';
 
   @override
   String get reminderFixed => 'At fixed times';
@@ -577,6 +577,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String reminderOverdue(String when) {
     return 'Reading due since $when';
+  }
+
+  @override
+  String get reminderRepeat => 'Repeat until a reading is taken';
+
+  @override
+  String reminderRepeatHint(int hours) {
+    return 'For $hours hours at most';
+  }
+
+  @override
+  String reminderRepeatEvery(int minutes) {
+    return 'Every $minutes minutes';
+  }
+
+  @override
+  String reminderRepeated(String name, String time) {
+    return '$name: reading due since $time';
   }
 
   @override

@@ -1,3 +1,4 @@
-- Neues Telefon: Eine Sicherung lässt sich gleich beim ersten Start einspielen. Danach fragt die App nach der Erlaubnis für Benachrichtigungen, falls eine Erinnerung eingeschaltet ist.
-- Diagramm und PDF erklären die gestrichelten Linien für Medikamente. Ein Tipp auf eine Linie zeigt Medikament, Dosis und Uhrzeit.
-- Die Linien lassen sich je Profil ausblenden.
+- Erinnerungen können sich wiederholen, bis gemessen ist, zum Beispiel alle 10 Minuten.
+- Bei einer neuen Messung ist die Tastatur gleich offen.
+- Neues Telefon: Sicherung gleich beim ersten Start einspielen. Danach fragt die App nach der Erlaubnis für Benachrichtigungen, falls eine Erinnerung eingeschaltet ist.
+- Diagramm und PDF erklären die gestrichelten Linien für Medikamente. Antippen zeigt Medikament, Dosis und Uhrzeit. Die Linien lassen sich je Profil ausblenden.

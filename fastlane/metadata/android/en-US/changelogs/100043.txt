@@ -1,3 +1,4 @@
-- New phone: a backup can be restored right at the first start. The app then asks for permission to show notifications if a reminder is switched on.
-- The chart and the PDF explain the dashed lines for medications. Tapping a line shows medication, dose and time.
-- The lines can be hidden for each profile.
+- Reminders can repeat until a reading is taken, for example every 10 minutes.
+- The keyboard is open right away for a new reading.
+- New phone: restore a backup right at the first start. The app then asks for permission to show notifications if a reminder is switched on.
+- The chart and the PDF explain the dashed lines for medications. Tapping one shows medication, dose and time. The lines can be hidden for each profile.

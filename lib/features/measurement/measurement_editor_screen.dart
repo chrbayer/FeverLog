@@ -12,6 +12,7 @@ import '../../domain/temperature.dart';
 import '../../l10n/l10n.dart';
 import '../../providers.dart';
 import '../common/date_time_buttons.dart';
+import '../common/open_keyboard.dart';
 import '../common/save_bar.dart';
 import '../common/undo_snack_bar.dart';
 import '../reminder/skip_reminder.dart';
@@ -50,6 +51,7 @@ class _MeasurementEditorScreenState
     extends ConsumerState<MeasurementEditorScreen> {
   final _form = GlobalKey<FormState>();
   final _temperature = TextEditingController();
+  final _temperatureFocus = FocusNode();
   late final String _initialTemperature;
   late final _note = TextEditingController(text: widget.measurement?.note);
   late MeasurementSite _site =
@@ -100,6 +102,7 @@ class _MeasurementEditorScreenState
     if (widget.measurement == null) MeasurementEditorScreen.openForNew--;
     _ticker?.cancel();
     _temperature.dispose();
+    _temperatureFocus.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -180,11 +183,43 @@ class _MeasurementEditorScreenState
     );
   }
 
+  Widget _temperatureField() {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final unit = widget.unit;
+    return TextFormField(
+    controller: _temperature,
+    focusNode: _temperatureFocus,
+    autofocus: widget.measurement == null,
+    textAlign: TextAlign.center,
+    style: theme.textTheme.displayMedium,
+    keyboardType: const TextInputType.numberWithOptions(
+      decimal: true,
+    ),
+    inputFormatters: [
+      FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+      LengthLimitingTextInputFormatter(6),
+    ],
+    textInputAction: TextInputAction.done,
+    onFieldSubmitted: (_) => _save(),
+    decoration: InputDecoration(
+      labelText: l10n.temperature,
+      suffixText: l10n.unitSymbol(unit),
+    ),
+    validator: (value) =>
+        parseTemperature(value ?? '', unit) == null
+        ? l10n.temperatureInvalid(
+            l10n.temperatureNumber(minCentiCelsius, unit),
+            l10n.temperatureText(maxCentiCelsius, unit),
+          )
+        : null,
+  );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final unit = widget.unit;
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -208,32 +243,13 @@ class _MeasurementEditorScreenState
             padding: const EdgeInsets.all(16),
             children: [
               ProfileHeader(widget.profile),
-              TextFormField(
-                controller: _temperature,
-                autofocus: widget.measurement == null,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.displayMedium,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-                  LengthLimitingTextInputFormatter(6),
-                ],
-                textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) => _save(),
-                decoration: InputDecoration(
-                  labelText: l10n.temperature,
-                  suffixText: l10n.unitSymbol(unit),
-                ),
-                validator: (value) =>
-                    parseTemperature(value ?? '', unit) == null
-                    ? l10n.temperatureInvalid(
-                        l10n.temperatureNumber(minCentiCelsius, unit),
-                        l10n.temperatureText(maxCentiCelsius, unit),
-                      )
-                    : null,
-              ),
+              if (widget.measurement == null)
+                OpenKeyboard(
+                  focusNode: _temperatureFocus,
+                  child: _temperatureField(),
+                )
+              else
+                _temperatureField(),
               const SizedBox(height: 16),
               DateTimeButtons(
                 value: _at,

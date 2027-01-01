@@ -19,6 +19,10 @@ class ReminderConfig {
   /// Whether saving a reading asks before a reminder is skipped.
   final bool askSkip;
 
+  /// Minutes between repetitions of a reminder nobody has answered with a
+  /// reading, one of [repeatChoices]; 0 reminds once.
+  final int repeatMinutes;
+
   /// A time the user wants to be reminded at despite a reading before.
   final int? keepAtMs;
 
@@ -38,6 +42,7 @@ class ReminderConfig {
     this.quietTo = 7 * 60,
     this.skipHours = 1,
     this.askSkip = true,
+    this.repeatMinutes = 0,
     this.keepAtMs,
     this.changedAtMs,
     this.dismissedMs,
@@ -47,6 +52,15 @@ class ReminderConfig {
   static const maxTimes = 12;
 
   static const maxSkipHours = 6;
+
+  static const repeatChoices = [5, 10, 15, 20, 30];
+
+  /// A reminder at bedtime must not go on all night.
+  static const repeatFor = Duration(hours: 2);
+
+  /// Repetitions are single alarms, and Android allows an app only so many.
+  /// Every start of the app and every reading plans the next days anew.
+  static const repeatDays = 3;
 
   /// How long a missed reading is worth pointing out: one from the evening
   /// still shows in the morning, but not when the next evening comes.
@@ -61,6 +75,7 @@ class ReminderConfig {
     int? quietTo,
     int? skipHours,
     bool? askSkip,
+    int? repeatMinutes,
     int? Function()? keepAtMs,
     int? changedAtMs,
     int? dismissedMs,
@@ -73,6 +88,7 @@ class ReminderConfig {
     quietTo: quietTo ?? this.quietTo,
     skipHours: skipHours ?? this.skipHours,
     askSkip: askSkip ?? this.askSkip,
+    repeatMinutes: repeatMinutes ?? this.repeatMinutes,
     keepAtMs: keepAtMs == null ? this.keepAtMs : keepAtMs(),
     changedAtMs: changedAtMs ?? this.changedAtMs,
     dismissedMs: dismissedMs ?? this.dismissedMs,
@@ -87,6 +103,7 @@ class ReminderConfig {
     'quietTo': quietTo,
     'skipHours': skipHours,
     'askSkip': askSkip,
+    'repeatMinutes': repeatMinutes,
     'keepAtMs': ?keepAtMs,
     'changedAtMs': ?changedAtMs,
     'dismissedMs': ?dismissedMs,
@@ -114,6 +131,10 @@ class ReminderConfig {
         // Missing before 0.5.0.
         skipHours: (map['skipHours'] as int? ?? 1).clamp(0, maxSkipHours),
         askSkip: map['askSkip'] as bool? ?? true,
+        // Missing before 1.0.4.
+        repeatMinutes: repeatChoices.contains(map['repeatMinutes'])
+            ? map['repeatMinutes'] as int
+            : 0,
         keepAtMs: map['keepAtMs'] as int?,
         // Missing before 1.0.3.
         changedAtMs: map['changedAtMs'] as int?,
@@ -183,6 +204,41 @@ class ReminderConfig {
         ms < (changedAtMs ?? 0) ||
         ms <= (dismissedMs ?? 0);
     return over ? null : at;
+  }
+
+  /// The repetitions after [now], earliest first, each with the reminder it
+  /// belongs to. They end with a reading, when the next reminder comes, when
+  /// the quiet time begins or after [repeatFor].
+  List<RepeatedReminder> repeats({
+    required DateTime? lastMeasurement,
+    required DateTime now,
+  }) {
+    if (repeatMinutes == 0) return const [];
+    final coming = mode == ReminderMode.fixedTimes
+        ? [
+            for (var day = 0; day < repeatDays; day++)
+              for (final minute in times) _onDay(now, day, minute),
+          ].where((at) => at.isAfter(now) && !_skips(at, lastMeasurement))
+        : plan(lastMeasurement: lastMeasurement, now: now).map((r) => r.at);
+    final due = [
+      ?overdue(lastMeasurement: lastMeasurement, now: now),
+      ...coming,
+    ]..sort();
+    final result = <RepeatedReminder>[];
+    for (final (i, first) in due.indexed) {
+      final next = i + 1 < due.length ? due[i + 1] : null;
+      for (
+        var after = repeatMinutes;
+        after <= repeatFor.inMinutes;
+        after += repeatMinutes
+      ) {
+        final at = first.add(Duration(minutes: after));
+        if (next != null && !at.isBefore(next)) break;
+        if (mode == ReminderMode.interval && _afterQuiet(at) != at) break;
+        if (at.isAfter(now)) result.add((at: at, due: first));
+      }
+    }
+    return result;
   }
 
   /// Whether [other] reminds at the same times.
@@ -258,6 +314,9 @@ class ReminderConfig {
 /// that comes once. [at] can differ from it: on the night the clocks go
 /// forward, 2:30 does not exist and becomes 3:30.
 typedef PlannedReminder = ({DateTime at, int? dailyMinute});
+
+/// A repetition at [at] of the reminder that came at [due].
+typedef RepeatedReminder = ({DateTime at, DateTime due});
 
 enum AlarmRepeat { once, daily, weekly }
 

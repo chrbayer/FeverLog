@@ -226,6 +226,80 @@ void main() {
     });
   });
 
+  group('repeated until measured', () {
+    const fixed = ReminderConfig(
+      mode: ReminderMode.fixedTimes,
+      times: [11 * 60 + 45, 22 * 60],
+      repeatMinutes: 10,
+    );
+    List<DateTime> at(ReminderConfig config, [DateTime? last]) => [
+      for (final r in config.repeats(lastMeasurement: last, now: now)) r.at,
+    ];
+    DateTime day(int d, int h, int m) => DateTime(2026, 12, d, h, m);
+
+    test('not unless asked for', () {
+      expect(at(fixed.copyWith(repeatMinutes: 0)), isEmpty);
+      expect(at(fixed.copyWith(mode: ReminderMode.off)), isEmpty);
+    });
+
+    test('goes on for a reminder that is due, for two hours', () {
+      final all = at(fixed);
+      expect(all.take(2), [day(20, 12, 5), day(20, 12, 15)]);
+      expect(all.where((t) => t.isBefore(day(20, 20, 0))).last,
+          day(20, 13, 45));
+      expect(all, contains(day(20, 22, 10)));
+      expect(all, contains(day(21, 0, 0)));
+      expect(all, isNot(contains(day(21, 0, 10))));
+      expect(all.last, day(22, 24, 0));
+    });
+
+    test('a reading or hiding it ends that one only', () {
+      expect(at(fixed, day(20, 11, 50)).first, day(20, 22, 10));
+      final hidden = fixed.copyWith(
+          dismissedMs: day(20, 11, 45).millisecondsSinceEpoch);
+      expect(at(hidden).first, day(20, 22, 10));
+    });
+
+    test('a reading shortly before skips its repetitions too', () {
+      final soon = fixed.copyWith(times: [12 * 60 + 30]);
+      expect(at(soon, day(20, 11, 50)).first, day(21, 12, 40));
+    });
+
+    test('ends when the next reminder comes', () {
+      final close = fixed.copyWith(times: [13 * 60, 13 * 60 + 20]);
+      final all = close.repeats(lastMeasurement: null, now: now);
+      expect(all.first, (at: day(20, 13, 10), due: day(20, 13, 0)));
+      expect(all[1], (at: day(20, 13, 30), due: day(20, 13, 20)));
+    });
+
+    test('an interval, but not into the quiet time', () {
+      final config = fixed.copyWith(
+        mode: ReminderMode.interval,
+        intervalHours: 4,
+        repeatMinutes: 30,
+      );
+      expect(at(config, day(20, 9, 0)), [
+        day(20, 13, 30), day(20, 14, 0), day(20, 14, 30), day(20, 15, 0), //
+      ]);
+      expect(at(config, day(20, 7, 50)).first, day(20, 12, 20));
+      expect(
+        at(config.copyWith(quiet: true, quietFrom: 14 * 60), day(20, 9, 0)),
+        [day(20, 13, 30)],
+      );
+    });
+
+    test('is stored; older settings and odd values mean once', () {
+      final json = fixed.toJson();
+      expect(ReminderConfig.fromJson({...json}).repeatMinutes, 10);
+      expect(ReminderConfig.fromJson({...json, 'repeatMinutes': 1})
+          .repeatMinutes, 0);
+      json.remove('repeatMinutes');
+      final old = ReminderConfig.fromJson({...json});
+      expect(old.repeatMinutes, 0);
+      expect(old.mode, ReminderMode.fixedTimes);
+    });
+  });
+
   test('survives storage, and damaged storage means off', () {
     const config = ReminderConfig(
       mode: ReminderMode.fixedTimes,

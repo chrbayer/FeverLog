@@ -142,6 +142,7 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
             const Divider(),
             if (config.mode == ReminderMode.interval) ..._interval(config),
             if (config.mode == ReminderMode.fixedTimes) _fixed(config),
+            if (config.mode != ReminderMode.off) ..._repeat(config),
             if (config.mode != ReminderMode.off)
               Padding(
                 padding: const EdgeInsets.all(16),
@@ -245,6 +246,45 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                   final minute = await _pickTime(config.quietTo);
                   if (minute != null) _save(config.copyWith(quietTo: minute));
                 },
+              ),
+            ],
+          ),
+        ),
+    ];
+  }
+
+  List<Widget> _repeat(ReminderConfig config) {
+    final l10n = context.l10n;
+    const choices = ReminderConfig.repeatChoices;
+    final minutes = config.repeatMinutes;
+    final index = choices.indexOf(minutes);
+    void choose(int i) => _save(config.copyWith(repeatMinutes: choices[i]));
+    return [
+      SwitchListTile(
+        title: Text(l10n.reminderRepeat),
+        subtitle: Text(
+          l10n.reminderRepeatHint(ReminderConfig.repeatFor.inHours),
+        ),
+        value: minutes > 0,
+        onChanged: (on) => _save(config.copyWith(repeatMinutes: on ? 10 : 0)),
+      ),
+      if (minutes > 0)
+        ListTile(
+          title: Text(l10n.reminderRepeatEvery(minutes)),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.remove),
+                tooltip: l10n.reminderShorter,
+                onPressed: index <= 0 ? null : () => choose(index - 1),
+              ),
+              IconButton(
+                icon: const Icon(Icons.add),
+                tooltip: l10n.reminderLonger,
+                onPressed: index >= choices.length - 1
+                    ? null
+                    : () => choose(index + 1),
               ),
             ],
           ),

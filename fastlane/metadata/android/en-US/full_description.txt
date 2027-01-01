@@ -20,6 +20,7 @@ FeverLog records fever readings and helps you understand their course, for yours
 <ul>
 <li>A few hours after the last reading or at fixed times, per profile.</li>
 <li>Measured shortly before? Then the reminder is skipped, asking first if you like.</li>
+<li>If you like, a reminder repeats until a reading is taken.</li>
 </ul>
 
 <b>Also</b>
