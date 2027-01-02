@@ -53,27 +53,37 @@ class HomeScreen extends ConsumerWidget {
   Future<void> _openReminder(BuildContext context, WidgetRef ref) async {
     final id = ref.read(openedReminderProvider);
     if (id == null) return;
-    ref.read(openedReminderProvider.notifier).clear();
+    final opened = ref.read(openedReminderProvider.notifier);
+    opened.clear();
     final profile = ref
         .read(profilesProvider)
         .value
         ?.where((p) => p.id == id)
         .firstOrNull;
     // Tapped again while measuring: the open editor is the one wanted.
-    if (profile == null || MeasurementEditorScreen.openForNew > 0) return;
+    if (profile == null ||
+        opened.busy ||
+        MeasurementEditorScreen.openForNew > 0) {
+      return;
+    }
     ref.read(selectedProfileProvider.notifier).select(id);
     ref.read(selectedTabProvider.notifier).select(HomeTab.log);
     final unit = ref.read(preferencesProvider).value!.unit;
-    final measurements = await ref.read(measurementsProvider(id).future);
-    if (!context.mounted || MeasurementEditorScreen.openForNew > 0) return;
-    await Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-            builder: (_) => MeasurementEditorScreen(
-                  profile: profile,
-                  unit: unit,
-                  previous: measurements.firstOrNull,
-                )));
+    opened.busy = true;
+    try {
+      final measurements = await ref.read(measurementsProvider(id).future);
+      if (!context.mounted || MeasurementEditorScreen.openForNew > 0) return;
+      await Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+              builder: (_) => MeasurementEditorScreen(
+                    profile: profile,
+                    unit: unit,
+                    previous: measurements.firstOrNull,
+                  )));
+    } finally {
+      opened.busy = false;
+    }
   }
 }
 

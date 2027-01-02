@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.DocumentsContract
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
@@ -20,6 +21,14 @@ class MainActivity : FlutterActivity() {
     private var pendingOpen: MethodChannel.Result? = null
     private var pickedWhileClosed: Uri? = null
     private var pendingSave: MethodChannel.Result? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Brought back after Android had closed the app, it still carries the
+        // intent it was first started with. A reminder tapped back then must
+        // not open a new reading again; a new tap comes as a new intent.
+        if (savedInstanceState != null) intent = Intent(Intent.ACTION_MAIN)
+        super.onCreate(savedInstanceState)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

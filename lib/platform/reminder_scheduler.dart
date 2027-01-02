@@ -22,6 +22,7 @@ class ReminderScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _dirty = false;
   bool _running = false;
+  bool _tapped = false;
 
   ReminderScheduler(this._db, {required this.onOpened});
 
@@ -42,7 +43,8 @@ class ReminderScheduler {
       onDidReceiveNotificationResponse: _opened,
     );
     final launch = await _plugin.getNotificationAppLaunchDetails();
-    if (launch?.didNotificationLaunchApp ?? false) {
+    // A tap that Android delivered to a restored activity is both.
+    if (!_tapped && (launch?.didNotificationLaunchApp ?? false)) {
       _opened(launch!.notificationResponse);
     }
     _db
@@ -55,6 +57,7 @@ class ReminderScheduler {
   }
 
   void _opened(NotificationResponse? response) {
+    _tapped = true;
     final profileId = int.tryParse(response?.payload ?? '');
     if (profileId != null) onOpened(profileId);
   }

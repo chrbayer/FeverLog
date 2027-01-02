@@ -20,6 +20,10 @@ final reminderSchedulerProvider = Provider<ReminderScheduler?>((ref) => null);
 
 /// The profile whose reminder was tapped, until the home screen acts on it.
 class OpenedReminder extends Notifier<int?> {
+  /// From acting on a tap until its editor closes, so that one reported
+  /// twice does not stack a second editor on the first.
+  bool busy = false;
+
   @override
   int? build() => null;
 
